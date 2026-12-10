@@ -1,0 +1,8 @@
+07 CRISP STUDIO AIR - VST SETTINGS
+ReaFIR Subtract > ReaGate -48 dB
+TDR Nova: de-esser 7000 Hz 4:1, Threshold -21 dB, Attack 1 ms, Release 60 ms
+ReaComp: Threshold -20 dB, Ratio 2:1, Attack 10 ms, Release 200 ms, Makeup +6 dB
+ReaXcomp: 2:1, Threshold -24 dB, Makeup +2 dB
+LoudMax: Threshold -8 dB, Output -1.0 dB, Link ON, ISP ON
+ReaLimit: Ceiling -1.0 dB, Brickwall ON
+OTT: OFF
