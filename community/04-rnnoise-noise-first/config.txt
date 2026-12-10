@@ -1,0 +1,14 @@
+# 04 RNNoise Noise-First - Community preset, based on werman RNNoise + equalizer-apo.app RNNoise guide
+# Source: https://github.com/werman/noise-suppression-for-voice (GPL-3.0)
+# Guide: https://equalizer-apo.app/guides/equalizer-apo-noise-suppression/
+# Chain: RNNoise VST first (48 kHz ONLY, VAD Threshold 85%), then clean voice EQ, then Preamp +4 dB.
+# Mic must be set to 48000 Hz in Sound > Recording > mic > Properties > Advanced.
+# Add RNNoise in Editor: Plugins > VST Plugin > rnnoise_mono.dll, VAD 85%, Grace 200 ms, Mix 1.0.
+# Original guide EQ: HP 90 Hz, PK 300 Hz -2 dB, PK 3500 Hz +2 dB, Preamp +4 dB.
+Device: Microphone
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\rnnoise_mono.dll" - add in Editor, ChunkData filled by Editor
+Preamp: 4 dB
+Filter 1: ON HP Fc 90 Hz
+Filter 2: ON PK Fc 300 Hz Gain -2 dB Q 1.0
+Filter 3: ON PK Fc 3500 Hz Gain 2 dB Q 1.0
+Device: all

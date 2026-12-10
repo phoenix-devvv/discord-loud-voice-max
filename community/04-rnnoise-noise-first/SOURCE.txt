@@ -1,0 +1,6 @@
+Source: werman/noise-suppression-for-voice
+URL: https://github.com/werman/noise-suppression-for-voice
+License: GNU General Public License v3.0 (GPL-3.0)
+Guide: https://equalizer-apo.app/guides/equalizer-apo-noise-suppression/
+RNNoise is 48 kHz only, VAD Threshold 85% default, 30 ms latency.
+Do not remove this file.
