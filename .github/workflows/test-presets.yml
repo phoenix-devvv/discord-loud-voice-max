@@ -1,0 +1,37 @@
+# CI: test every preset + tool on every push / PR to main.
+# No audio hardware needed — all tests are config validation + dB simulation.
+# A failing test blocks the merge: fix the preset, do not weaken the test.
+name: Test presets
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Test v4 ULTRA LOUD CLEAR
+        run: python3 v4/test-v4.py
+
+      - name: Test v5 MAXIMUM LOUDNESS
+        run: python3 v5/test-v5.py
+
+      - name: Test v6 ADVANCED SMART
+        run: python3 v6/test-v6.py
+
+      - name: Test gain calculator
+        run: python3 tools/gain-calculator.py
+
+      - name: Validate all presets (22 configs)
+        run: python3 tools/preset-validator.py
