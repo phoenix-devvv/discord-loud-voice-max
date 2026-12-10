@@ -1,0 +1,24 @@
+# 04 - GAMING SHOUT - Loud shouts don't clip, quiet callouts stay loud
+# Best for: gaming, ranked, loud reactions. Fast attack catches shouts.
+# Loudness: Very High | Clarity: Medium-High | Distortion risk: Medium
+# Chain: ReaFIR > ReaGate > ReaComp FAST 6:1 > OTT 15% > LoudMax -1.0 dB > ReaLimit
+Device: Microphone
+Preamp: 12 dB
+Filter 1: ON HP Fc 90 Hz
+Filter 2: ON HP Fc 90 Hz
+Filter 3: ON PK Fc 150 Hz Gain 2 dB Q 0.7
+Filter 4: ON PK Fc 300 Hz Gain -3 dB Q 1.0
+Filter 5: ON PK Fc 1000 Hz Gain 3 dB Q 1.0
+Filter 6: ON PK Fc 2500 Hz Gain 5 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 4 dB Q 1.2
+Filter 8: ON PK Fc 7000 Hz Gain 3 dB Q 1.0
+Filter 9: ON HSC Fc 10000 Hz Gain -2 dB Q 0.7
+Preamp: 6 dB
+# VSTs in Editor, in order: ReaFIR, ReaGate -40 dB,
+# ReaComp Threshold -28 dB Ratio 6:1 Attack 1 ms Release 100 ms Makeup +12 dB,
+# OTT Depth 15% Time 100%, ReaXcomp 3:1,
+# LoudMax Threshold -12 dB Output -1.0 dB Link ON ISP ON,
+# ReaLimit Ceiling -1.0 dB.
+# Discord: Input 100%, AGC OFF, Noise Suppression OFF, Echo OFF, Legacy.
+# If keyboard is loud in this preset, raise ReaGate to -38 dB.
+Device: all

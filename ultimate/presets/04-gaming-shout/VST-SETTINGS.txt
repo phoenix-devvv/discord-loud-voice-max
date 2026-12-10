@@ -1,0 +1,8 @@
+04 GAMING SHOUT - VST SETTINGS
+ReaFIR Subtract > ReaGate -40 dB, Attack 3 ms, Release 100 ms
+TDR Nova: de-esser 6500 Hz 3:1
+ReaComp: Threshold -28 dB, Ratio 6:1, Attack 1 ms, Release 100 ms, Makeup +12 dB
+OTT: Depth 15%, Time 100%
+ReaXcomp: 3:1, Threshold -24 dB, Makeup +3 dB
+LoudMax: Threshold -12 dB, Output -1.0 dB, Link ON, ISP ON
+ReaLimit: Ceiling -1.0 dB, Brickwall ON
