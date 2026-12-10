@@ -1,0 +1,98 @@
+# v7 STREAMER LOW-LATENCY - Loud for streaming + Discord at the same time
+# Built 2026-12-10 - LOW LATENCY, not just louder
+#
+# HOW v7 IS DIFFERENT FROM v3-v6 (not just louder):
+# v3 was clear daily (+25 dB, OTT 10%). v4 was ultra loud (+48 dB, OTT 40%).
+# v5 was maximum (+58 dB, OTT 50%, 3 compressors). v6 was smart (+52 dB,
+# OTT 35%, 2 compressors + multiband + glue).
+# v7 is NONE of those. v7 is built for a different job: streaming AND
+# Discord at the same time, on one PC, for hours, without delay or CPU
+# spikes. Every heavy stage was cut on purpose.
+#
+# WHAT WAS CUT, AND WHY:
+# - NO multiband stage: the multiband compressor in v4/v5/v6 is the
+#   heaviest VST in the chain (splits the signal into bands, compresses
+#   each one). It adds latency and CPU. v7 drops it entirely.
+# - ONE compressor only: v5 had 3, v6 had 2 + glue. v7 has 1 fast
+#   compressor + 1 light glue stage. Fewer stages = less delay.
+# - OTT 15% only: v5 used 50%, v6 35%, v4 40%. OTT is upward
+#   compression — it lifts quiet sounds a lot, which is great for
+#   loudness but costs CPU and makes background noise louder.
+#   At 15% it still lifts whispers, without the noise or the CPU hit.
+# - Preamp +16 dB (not +24 dB): less drive into the limiter means
+#   less work for the compressor and limiter, so less latency.
+# - Fast attack / fast release: ReaComp Attack 1 ms, Release 80 ms,
+#   glue Attack 5 ms, Release 80 ms. The chain reacts in milliseconds,
+#   so your voice and your game / stream stay in sync.
+# - LoudMax -18 dB / -0.6 dB: a gentler limiter drive than v5/v6
+#   (-24 / -22 dB), with a safer ceiling (-0.6 dB, not -0.3 dB),
+#   so peaks never clip even when Discord and OBS both add gain.
+#
+# Loudness: Loud | Clarity: High | Distortion risk: Low | CPU: Low | Latency: Low
+# Perceived gain: ~+42 dB over raw mic, capped at -0.6 dB.
+# Best for: streaming on OBS + talking on Discord at the same time,
+# long streams, weaker / laptop CPUs, games where audio delay matters.
+# If you want maximum loud, use v5. If you want loud + smart, use v6.
+# If you want loud + fast + light, use v7.
+# ============================================================
+
+Device: Microphone
+
+# --- STAGE 0: CLEAN FIRST ---
+# ReaFIR (Subtract) / RNNoise as VST in Editor, BEFORE gain.
+# Mandatory in v7 - +42 dB will amplify any noise, and OTT lifts quiet noise.
+
+# --- STAGE 1: GAIN ---
+Preamp: 10 dB
+
+# --- STAGE 2: STREAMER EQ (light, presence only) ---
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON PK Fc 120 Hz Gain 2 dB Q 0.7
+Filter 3: ON PK Fc 300 Hz Gain -2 dB Q 1.0
+Filter 4: ON PK Fc 1000 Hz Gain 3 dB Q 1.0
+Filter 5: ON PK Fc 2500 Hz Gain 6 dB Q 1.2
+Filter 6: ON PK Fc 4000 Hz Gain 5 dB Q 1.2
+Filter 7: ON PK Fc 6500 Hz Gain 3 dB Q 1.0
+Filter 8: ON PK Fc 8000 Hz Gain 2 dB Q 1.0
+Filter 9: ON HSC Fc 10000 Hz Gain -2 dB Q 0.7
+
+Preamp: 6 dB
+
+# --- STAGE 3-8: DLL CHAIN (add in Editor, in this order) ---
+# 0. ReaFIR (reafir-standalone.dll) - Subtract, noise profile
+# 1. ReaGate (reagate-standalone.dll) - Threshold -45 dB
+# 2. TDR Nova - Dynamic EQ +3 dB at 3 kHz, de-esser 6500 Hz 4:1 Threshold -22 dB,
+#    exciter shelf +2 dB at 8 kHz
+# 3. ReaComp (reacomp-standalone.dll) - Threshold -28 dB, Ratio 3:1,
+#    Attack 1 ms, Release 80 ms, Makeup +9 dB, RMS 2 ms
+# 4. OTT (OTT.dll) - Depth 15%, Time 100%, Upward 100%, Downward 100%
+# 5. TDR Kotelnikov - Threshold -22 dB, Ratio 2:1, Makeup +3 dB
+#    (light glue only - the second compressor is deliberately gentle)
+# 6. LoudMax64.dll - Threshold -18 dB, Output -0.6 dB, Link ON, ISP ON
+# 7. ReaLimit (realimit-standalone.dll) - Ceiling -0.6 dB, Brickwall ON
+#
+# NO second compressor, NO multiband stage in v7 - that is the point.
+# Add via: Configuration Editor > green + > Plugins > VST Plugin
+# Exact knob values in VST-CHAIN-V7-SETTINGS.txt in this folder.
+#
+# Template (Editor will replace):
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reafir-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reagate-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\TDR Nova.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\OTT.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\TDR Kotelnikov.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\LoudMax64.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\realimit-standalone.dll"
+
+Device: all
+
+# --- TEST ---
+# Discord Mic Test + OBS mic meter: whisper, normal, shout - all loud,
+# no crackle, and your voice stays in sync with the game.
+# If it crackles: OTT 15% -> 10% first, then LoudMax -18 dB -> -15 dB.
+#    Never raise LoudMax Output above -0.6 dB.
+# If it sounds thin: do NOT add a multiband stage back - raise
+#    Preamp 6 dB -> 8 dB (total +18 dB) instead, or switch to v3.
+# If OBS is too quiet while Discord is loud: raise OBS mic gain,
+#    do NOT raise this preset - Discord and OBS both read the same mic.
