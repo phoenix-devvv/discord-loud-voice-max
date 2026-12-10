@@ -1,0 +1,8 @@
+06 DEEP WARM BASS - VST SETTINGS
+ReaFIR Subtract > ReaGate -45 dB
+TDR Nova: Band 150 Hz +2 dB, Band 6500 Hz de-esser 3:1
+ReaComp: Threshold -24 dB, Ratio 3:1, Attack 8 ms, Release 180 ms, Makeup +8 dB
+ReaXcomp: 2:1, Threshold -24 dB, Makeup +2 dB
+LoudMax: Threshold -9 dB, Output -1.0 dB, Link ON, ISP ON
+ReaLimit: Ceiling -1.0 dB, Brickwall ON
+OTT: OFF
