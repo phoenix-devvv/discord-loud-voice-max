@@ -1,0 +1,12 @@
+# 01 Clean Voice - Community preset, adapted from equalizer-apo.app Microphone guide
+# Source: https://equalizer-apo.app/guides/equalizer-apo-microphone/
+# Original: HP 90 Hz x2, PK 300 Hz -2 dB, PK 3500 Hz +2 dB, Preamp -2 dB
+# Adapted: added Device: Microphone ... Device: all wrapper so it only affects mic.
+# Use: gentle, clean voice. Start here if v3 is too loud. Add LoudMax after it for loudness.
+Device: Microphone
+Preamp: -2 dB
+Filter 1: ON HP Fc 90 Hz
+Filter 2: ON HP Fc 90 Hz
+Filter 3: ON PK Fc 300 Hz Gain -2 dB Q 1.0
+Filter 4: ON PK Fc 3500 Hz Gain 2 dB Q 1.0
+Device: all

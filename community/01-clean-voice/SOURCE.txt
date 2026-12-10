@@ -1,0 +1,5 @@
+Source: equalizer-apo.app — Equalizer APO Microphone guide
+URL: https://equalizer-apo.app/guides/equalizer-apo-microphone/
+Checked against Equalizer APO 1.4.2, updated 1 December 2026.
+Adapted by adding Device: Microphone wrapper. Original EQ values unchanged.
+License: public guide. Do not remove this file.
