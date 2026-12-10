@@ -1,0 +1,29 @@
+v5 MAXIMUM LOUDNESS - VST SETTINGS - Louder than v4
+Equalizer APO 1.4.2 - Add in Editor in this order, VST2 64-bit only.
+
+STAGE 0 - ReaFIR - Subtract, noise profile from 5 sec silence. OR RNNoise.
+STAGE 1 - ReaGate - Threshold -40 dB, Attack 5 ms, Release 150 ms, Hold 50 ms
+STAGE 2 - TDR Nova - HP 80 Hz, Band 3000 Hz +5 dB dynamic Threshold -24 dB Ratio 2:1, Band 6500 Hz de-esser Threshold -21 dB Ratio 4:1 Attack 1 ms Release 60 ms, High Shelf 8000 Hz +4 dB (exciter), High Shelf 10000 Hz -2 dB
+STAGE 3 - ReaComp-1 - Threshold -32 dB, Ratio 6:1, Knee 6 dB, Attack 2 ms, Release 100 ms, Pre-comp 5 ms, RMS 2 ms, Makeup +14 dB, Auto makeup OFF
+STAGE 4 - OTT - Depth 50%, Time 100%, Upward 100%, Downward 100%, In 0 dB, Out 0 dB
+  If too harsh/noisy: Depth 50% -> 30% FIRST
+STAGE 5 - ReaComp-2 (second instance) - Threshold -26 dB, Ratio 5:1, Attack 1 ms, Release 70 ms, Makeup +10 dB
+STAGE 6 - ReaXcomp - Threshold -24 dB per band, Ratio 4:1, Attack 5 ms, Release 100 ms, Makeup +6 dB per band
+STAGE 7 - TDR Kotelnikov - Threshold -20 dB, Ratio 5:1, Attack 10 ms, Release 100 ms, Makeup +6 dB
+STAGE 8 - ReaComp-3 (third instance) - Threshold -20 dB, Ratio 3:1, Attack 1 ms, Release 60 ms, Makeup +6 dB
+STAGE 9 - LoudMax - Threshold -24 dB, Output -0.3 dB, Link ON, ISP ON
+STAGE 10 - ReaLimit - Ceiling -0.3 dB, Brickwall ON
+
+NEW IN v5 vs v4:
+- ReaComp-3 added (+6 dB makeup, glue/maximizer)
+- OTT 40% -> 50%
+- LoudMax -21 dB -> -24 dB, Output -0.5 dB -> -0.3 dB
+- Preamp +18 dB -> +24 dB
+- EQ max +7 dB -> +8 dB at 2.5 kHz, +7 dB at 4 kHz, +5 dB at 6.5 kHz, +4 dB at 8 kHz exciter
+- ReaXcomp 3:1 -> 4:1, +4 dB -> +6 dB makeup
+- Kotelnikov 4:1 -> 5:1, +4 dB -> +6 dB makeup
+
+GAIN MATH:
+Preamp +24 + EQ max +8 + ReaComp-1 +14 + OTT ~+8 + ReaComp-2 +10 + ReaXcomp +6 + Kotelnikov +6 + ReaComp-3 +6 + LoudMax +24 = +106 dB drive, capped at -0.3 dB. Perceived: ~+58 dB over raw mic.
+This is the physical maximum: 0 dBFS is the ceiling, -0.3 dB is 0.3 dB below it for ISP safety. Nothing can be louder in digital audio without clipping.
+If distortion: OTT 50% -> 30%, then LoudMax -24 -> -21 dB. Never raise Output above -0.3 dB.

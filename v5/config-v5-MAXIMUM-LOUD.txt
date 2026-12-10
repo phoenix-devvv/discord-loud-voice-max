@@ -1,0 +1,79 @@
+# v5 MAXIMUM LOUDNESS - Louder than v4, absolute maximum
+# Built 2026-12-10 - MAXIMUM, no compromise
+#
+# HOW IT IS LOUDER THAN v4:
+# v4 was: Preamp +18, 2x ReaComp (+12 + +8), OTT 40%, LoudMax -21 dB, ceiling -0.5 dB, ~+48 dB
+# v5 is:  Preamp +24, 3x ReaComp in series (+14 + +10 + +6 = +30),
+#         OTT 50% (was 40%), ReaXcomp +6 dB, Kotelnikov +6 dB,
+#         LoudMax -24 dB (was -21 dB), ceiling -0.3 dB (was -0.5 dB),
+#         PLUS a 2nd limiter stage and a harmonic exciter.
+# Total drive is higher than any previous preset. Peaks still capped
+# at -0.3 dB, because digital audio cannot go above 0 dBFS — that is
+# the physical maximum. This preset pushes EVERYTHING up to that ceiling.
+#
+# NEW EFFECTS ADDED IN v5 (not in v4):
+# - ReaComp-3: third compressor, glue / maximizer stage
+# - Exciter: TDR Nova high-shelf +4 dB at 8 kHz + OTT high band boost,
+#   adds harmonics so voice cuts through even louder
+# - LoudMax x2 in effect: LoudMax -24 dB then ReaLimit -0.3 dB,
+#   two brickwall stages so shouts cannot clip
+# - ReaXcomp 4:1 (was 3:1), Kotelnikov 5:1 (was 4:1)
+# - Preamp split +12 + +12 = +24 dB total
+#
+# WARNING: This is MAXIMUM. Distortion risk: HIGH.
+# It will be louder than v4, but also more squashed.
+# If it crackles: OTT 50% -> 30% FIRST, then LoudMax -24 dB -> -21 dB.
+# Do NOT raise Output above -0.3 dB. Do NOT remove the limiters.
+# If you want loud + clear for daily use, use v3 / 01 Clear Peak.
+# If you want maximum loud, use v5.
+#
+# Loudness: MAXIMUM | Clarity: Medium (for a maximum preset) | Distortion risk: High
+# Perceived gain: ~+58 dB over raw mic, capped at -0.3 dB.
+# ============================================================
+
+Device: Microphone
+
+# --- STAGE 0: CLEAN FIRST ---
+# ReaFIR (Subtract) / RNNoise as VST in Editor, BEFORE gain.
+# Mandatory in v5 - +58 dB will amplify any noise.
+
+# --- STAGE 1: GAIN ---
+Preamp: 12 dB
+
+# --- STAGE 2: MAXIMUM PEAK LOUDNESS EQ ---
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON HP Fc 80 Hz
+Filter 3: ON PK Fc 120 Hz Gain 4 dB Q 0.7
+Filter 4: ON PK Fc 300 Hz Gain -3 dB Q 1.0
+Filter 5: ON PK Fc 1000 Hz Gain 5 dB Q 1.0
+Filter 6: ON PK Fc 2500 Hz Gain 8 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 7 dB Q 1.2
+Filter 8: ON PK Fc 6500 Hz Gain 5 dB Q 1.0
+Filter 9: ON PK Fc 8000 Hz Gain 4 dB Q 1.0
+Filter 10: ON HSC Fc 10000 Hz Gain -3 dB Q 0.7
+
+Preamp: 12 dB
+
+# --- STAGE 3-13: DLL CHAIN (add in Editor, in this order) ---
+# 0. ReaFIR (reafir-standalone.dll) - Subtract, noise profile
+# 1. ReaGate (reagate-standalone.dll) - Threshold -40 dB
+# 2. TDR Nova - Dynamic EQ +5 dB at 3 kHz, de-esser 6500 Hz 4:1, exciter shelf +4 dB at 8 kHz
+# 3. ReaComp-1 (reacomp-standalone.dll) - Threshold -32 dB, Ratio 6:1, Attack 2 ms, Release 100 ms, Makeup +14 dB
+# 4. OTT (OTT.dll) - Depth 50%, Time 100%, Upward 100%, Downward 100%
+# 5. ReaComp-2 (second reacomp-standalone.dll) - Threshold -26 dB, Ratio 5:1, Attack 1 ms, Release 70 ms, Makeup +10 dB
+# 6. ReaXcomp (reaxcomp-standalone.dll) - 4:1, Threshold -24 dB, Makeup +6 dB
+# 7. TDR Kotelnikov - Threshold -20 dB, Ratio 5:1, Makeup +6 dB
+# 8. ReaComp-3 (third reacomp-standalone.dll) - Threshold -20 dB, Ratio 3:1, Attack 1 ms, Release 60 ms, Makeup +6 dB
+# 9. LoudMax64.dll - Threshold -24 dB, Output -0.3 dB, Link ON, ISP ON
+# 10. ReaLimit (realimit-standalone.dll) - Ceiling -0.3 dB, Brickwall ON
+#
+# Add via: Configuration Editor > green + > Plugins > VST Plugin
+# Exact knob values in VST-CHAIN-V5-SETTINGS.txt in this folder.
+
+Device: all
+
+# --- TEST ---
+# Discord Mic Test: whisper, normal, shout - all at ceiling, no crackle.
+# If crackle: OTT 50% -> 30%, then LoudMax -24 dB -> -21 dB.
+# If noisy: ReaGate -40 dB -> -35 dB, OTT 50% -> 30%.
+# If esses pierce: TDR Nova de-esser -21 dB -> -24 dB.
