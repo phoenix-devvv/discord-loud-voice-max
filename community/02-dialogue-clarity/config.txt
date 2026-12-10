@@ -1,0 +1,11 @@
+# 02 Dialogue Clarity - Community preset, adapted from equalizer-apo.app Discord guide
+# Source: https://equalizer-apo.app/guides/equalizer-apo-discord/
+# Original: HP 80 Hz, PK 250 Hz -2 dB, PK 3000 Hz +3 dB, HSC 10000 Hz -1 dB, Preamp -3 dB
+# Use: clear speech for calls, films, podcasts. Less rumble and boom, more presence around 3 kHz.
+Device: Microphone
+Preamp: -3 dB
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON PK Fc 250 Hz Gain -2 dB Q 1.0
+Filter 3: ON PK Fc 3000 Hz Gain 3 dB Q 1.0
+Filter 4: ON HSC Fc 10000 Hz Gain -1 dB Q 0.7
+Device: all
