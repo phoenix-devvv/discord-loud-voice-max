@@ -1,0 +1,9 @@
+# 05 Hum Removal 50 Hz - Community preset, adapted from equalizer-apo.app Microphone guide
+# Source: https://equalizer-apo.app/guides/equalizer-apo-microphone/
+# Original: Notch 50 Hz Q30, Notch 100 Hz Q30, HP 70 Hz. For mains hum, most of the world (50 Hz mains).
+# Use: add this BEFORE your loud preset if you hear a hum/buzz. Or combine: hum filters + v3 EQ.
+Device: Microphone
+Filter 1: ON NO Fc 50 Hz Q 30
+Filter 2: ON NO Fc 100 Hz Q 30
+Filter 3: ON HP Fc 70 Hz
+Device: all

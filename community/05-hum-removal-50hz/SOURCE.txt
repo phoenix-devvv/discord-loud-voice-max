@@ -1,0 +1,4 @@
+Source: equalizer-apo.app — Equalizer APO Microphone guide
+URL: https://equalizer-apo.app/guides/equalizer-apo-microphone/
+Mains hum 50 Hz, most of the world.
+License: public guide. Do not remove this file.
