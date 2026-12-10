@@ -1,0 +1,8 @@
+03 BROADCAST RADIO - VST SETTINGS
+ReaFIR Subtract (noise profile) > ReaGate -45 dB, Attack 5 ms, Release 150 ms
+TDR Nova: HP 70 Hz, Band 200 Hz +2 dB, Band 2800 Hz +2 dB dynamic, Band 6500 Hz de-esser 3:1
+ReaComp: Threshold -22 dB, Ratio 4:1, Attack 8 ms, Release 180 ms, Knee 6 dB, Makeup +9 dB
+ReaXcomp: 2:1, Threshold -24 dB, Makeup +2 dB per band
+LoudMax: Threshold -10 dB, Output -1.0 dB, Link ON, ISP ON
+ReaLimit: Ceiling -1.0 dB, Brickwall ON
+OTT: OFF

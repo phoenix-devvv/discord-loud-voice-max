@@ -1,0 +1,22 @@
+# 03 - BROADCAST RADIO - Deep, warm, radio-DJ voice
+# Loud + warm + smooth. Best for: talking, hosting, podcasts on Discord.
+# Loudness: High | Clarity: High | Distortion risk: Low
+# Chain: ReaFIR > ReaGate > TDR Nova > ReaComp 4:1 > ReaXcomp > LoudMax -1.0 dB
+Device: Microphone
+Preamp: 10 dB
+Filter 1: ON HP Fc 70 Hz
+Filter 2: ON HP Fc 70 Hz
+Filter 3: ON PK Fc 100 Hz Gain 4 dB Q 0.7
+Filter 4: ON PK Fc 200 Hz Gain 3 dB Q 0.8
+Filter 5: ON PK Fc 350 Hz Gain -2 dB Q 1.0
+Filter 6: ON PK Fc 1200 Hz Gain 2 dB Q 1.0
+Filter 7: ON PK Fc 2800 Hz Gain 4 dB Q 1.1
+Filter 8: ON PK Fc 5000 Hz Gain 2 dB Q 1.0
+Filter 9: ON HSC Fc 9000 Hz Gain -2 dB Q 0.7
+Preamp: 4 dB
+# VSTs in Editor, in order: ReaFIR, ReaGate -45 dB, TDR Nova (warm),
+# ReaComp Threshold -22 dB Ratio 4:1 Attack 8 ms Release 180 ms Makeup +9 dB,
+# ReaXcomp 2:1, LoudMax Threshold -10 dB Output -1.0 dB Link ON ISP ON,
+# ReaLimit Ceiling -1.0 dB. OTT: OFF for broadcast - too aggressive.
+# Discord: Input 100%, AGC OFF, Noise Suppression OFF, Echo OFF, Legacy.
+Device: all
