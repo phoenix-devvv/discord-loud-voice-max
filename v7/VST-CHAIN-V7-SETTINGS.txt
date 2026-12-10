@@ -1,0 +1,62 @@
+v7 STREAMER LOW-LATENCY - VST SETTINGS - Loud + fast + light
+Equalizer APO 1.4.2 - Add in Editor in this order, VST2 64-bit only.
+Fewer plugins than v4/v5/v6 on purpose: 8 VSTs, not 10. Less CPU, less latency.
+
+STAGE 0 - ReaFIR - Subtract, noise profile from 5 sec silence. OR RNNoise (48 kHz only).
+  Noise first is mandatory: OTT 15% still lifts quiet noise, and +42 dB
+  will amplify any fan / hum that gets through.
+STAGE 1 - ReaGate - Threshold -45 dB, Attack 2 ms, Release 100 ms, Hold 30 ms
+  Fast gate: cuts silence quickly so the stream does not hear room noise
+  between words. If words get cut off, raise Threshold to -42 dB.
+STAGE 2 - TDR Nova - HP 80 Hz, Band 3000 Hz +3 dB dynamic Threshold -24 dB Ratio 2:1,
+  Band 6500 Hz de-esser Threshold -22 dB Ratio 4:1 Attack 1 ms Release 60 ms,
+  High Shelf 8000 Hz +2 dB (exciter, gentler than v5/v6), High Shelf 10000 Hz -2 dB
+STAGE 3 - ReaComp (ONLY compressor) - Threshold -28 dB, Ratio 3:1, Knee 6 dB,
+  Attack 1 ms, Release 80 ms, Pre-comp 0 ms, RMS 2 ms, Makeup +9 dB, Auto makeup OFF
+  Fast attack (1 ms) catches peaks before they clip. Fast release (80 ms)
+  means the compressor lets go quickly, so the voice does not lag.
+  If it sounds pumping: Release 80 ms -> 100 ms. Do NOT add a second compressor.
+STAGE 4 - OTT - Depth 15%, Time 100%, Upward 100%, Downward 100%, In 0 dB, Out 0 dB
+  15% only (v5 was 50%, v6 35%, v4 40%). It lifts whispers a little,
+  without the CPU cost or the noise lift of 50%.
+  If it crackles or gets noisy: Depth 15% -> 10% FIRST.
+STAGE 5 - TDR Kotelnikov (light glue only) - Threshold -22 dB, Ratio 2:1,
+  Attack 5 ms, Release 80 ms, Makeup +3 dB
+  This is a gentle glue stage, NOT a second full compressor. It holds
+  the level steady for the limiter. Ratio 2:1 is the gentlest in the repo.
+STAGE 6 - LoudMax - Threshold -18 dB, Output -0.6 dB, Link ON, ISP ON
+  Gentler drive than v5 (-24 dB) and v6 (-22 dB), safer ceiling (-0.6 dB).
+STAGE 7 - ReaLimit - Ceiling -0.6 dB, Brickwall ON
+
+NO second compressor in v7. NO multiband stage in v7.
+v5 had ReaComp-1 + ReaComp-2 + ReaComp-3 + multiband + glue.
+v6 had ReaComp-1 + ReaComp-2 + multiband + glue.
+v7 has ReaComp + OTT 15% + light glue only. That is the whole point:
+every stage you remove is latency and CPU you do not pay, every
+millisecond of attack/release you shorten is sync you keep.
+
+NEW / CHANGED IN v7 vs v6:
+- Preamp +20 dB -> +16 dB (+10 + +6, was +12 + +8)
+- EQ max +7 dB -> +6 dB at 2.5 kHz; exciter +3 dB -> +2 dB at 8 kHz
+- Filters 10 -> 9 (one HP stage removed, EQ is lighter)
+- ReaComp: only ONE (v6 had 2), Ratio 4:1 -> 3:1, Threshold -30 -> -28 dB,
+  Attack 3 ms -> 1 ms, Release 110 ms -> 80 ms, Makeup +11 dB -> +9 dB
+- OTT 35% -> 15%
+- Multiband: REMOVED (v6 had it, +5 dB)
+- Kotelnikov: Ratio 3:1 -> 2:1, Makeup +4 dB -> +3 dB, Release 100 ms -> 80 ms
+- De-esser: Ratio 5:1 -> 4:1 (v6 was stronger; v7 is gentler, less CPU)
+- ReaGate: Threshold -42 dB -> -45 dB, Attack 5 ms -> 2 ms
+- LoudMax -22 dB -> -18 dB, Output -0.4 dB -> -0.6 dB
+- ReaLimit ceiling -0.4 dB -> -0.6 dB
+
+GAIN MATH (why ~+42 dB, not ~+52 dB):
+Preamp +16 + EQ max +6 + ReaComp +9 + OTT ~+4 + Kotelnikov +3
++ LoudMax +18 = +56 dB drive, capped at -0.6 dB.
+Perceived: ~+42 dB over raw mic — 10 dB below v6 (+52 dB), 16 dB below
+v5 (+58 dB), 6 dB below v4 (+48 dB), 17 dB above v3 (+25 dB).
+The 10 dB given up vs v6 buys low latency and low CPU: no multiband,
+one compressor, OTT 15%. For streaming + Discord at the same time,
+that trade is worth it — a delayed voice is worse than a slightly
+quieter one.
+If distortion: OTT 15% -> 10%, then LoudMax -18 -> -15 dB. Never raise Output above -0.6 dB.
+If OBS is quiet while Discord is loud: raise OBS mic gain, do NOT raise this preset.
