@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discord Loud Voice — Preset Builder</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         max-width: 860px; margin: 0 auto; padding: 20px; line-height: 1.5;
+         background: #111827; color: #f3f4f6; }
+  h1 { font-size: 1.5em; margin-bottom: 0.2em; }
+  h2 { font-size: 1.1em; margin-top: 1.5em; }
+  p.sub { color: #9ca3af; margin-top: 0; }
+  .card { background: #1f2937; border: 1px solid #374151; border-radius: 10px;
+          padding: 16px; margin: 14px 0; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  select { width: 100%; padding: 10px; font-size: 1em; border-radius: 6px;
+           border: 1px solid #4b5563; background: #111827; color: #f3f4f6; }
+  .hint { color: #9ca3af; font-size: 0.9em; margin-top: 4px; }
+  .warn { background: #451a03; border: 1px solid #b45309; color: #fde68a;
+          border-radius: 10px; padding: 14px; margin: 14px 0; }
+  .warn strong { color: #fbbf24; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 180px; background: #111827; border: 1px solid #374151;
+          border-radius: 8px; padding: 12px; }
+  .stat .big { font-size: 1.6em; font-weight: 700; }
+  .risk-low { color: #4ade80; }
+  .risk-medium { color: #facc15; }
+  .risk-high { color: #f87171; }
+  pre { background: #0b1220; border: 1px solid #374151; border-radius: 8px;
+        padding: 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+        font-size: 0.85em; }
+  button { padding: 10px 18px; font-size: 1em; border-radius: 6px; border: none;
+           cursor: pointer; margin-right: 8px; margin-top: 8px; }
+  #copyBtn { background: #2563eb; color: #fff; }
+  #copyBtn:hover { background: #1d4ed8; }
+  #dlBtn { background: #374151; color: #f3f4f6; }
+  #dlBtn:hover { background: #4b5563; }
+  #copyMsg { color: #4ade80; font-weight: 600; margin-left: 8px; }
+  code { background: #374151; padding: 1px 5px; border-radius: 4px; }
+  a { color: #60a5fa; }
+</style>
+</head>
+<body>
+
+<h1>Discord Loud Voice — Preset Builder</h1>
+<p class="sub">Standalone page — no internet, no downloads, no tracking. Open this file
+in any browser. Pick a base preset and four settings, copy the generated
+<code>config.txt</code> into Equalizer APO, then add the VSTs in the Editor.</p>
+
+<div class="warn">
+  <strong>⚠ Read this first — the ceiling is the law.</strong><br>
+  Digital audio cannot go above <strong>0 dBFS</strong>. The limiter ceiling is
+  <strong>-1.0 dB (v3), -0.5 dB (v4) or -0.3 dB (v5)</strong> depending on the base
+  preset. <strong>Never raise LoudMax Output above the ceiling.</strong>
+  Raising it does not make you louder — it makes you clip, crackle, and get
+  turned down by Discord. If it distorts, lower OTT first, then raise the
+  LoudMax threshold (e.g. -24 dB → -21 dB).
+</div>
+
+<div class="card">
+  <label for="base">1. Preset base</label>
+  <select id="base">
+    <option value="v3">v3 CLEAR PEAK — loud + clear, daily use (~+25 dB)</option>
+    <option value="v4" selected>v4 ULTRA LOUD CLEAR — louder, still clear (~+48 dB)</option>
+    <option value="v5">v5 MAXIMUM LOUDNESS — absolute maximum (~+58 dB)</option>
+  </select>
+  <p class="hint">The base sets the EQ curve, the compressor chain, and the ceiling.
+  v3 is the safe daily preset. v5 is the physical maximum.</p>
+
+  <label for="preamp">2. Preamp (total, split evenly before / after EQ)</label>
+  <select id="preamp">
+    <option value="12">+12 dB — gentle</option>
+    <option value="18" selected>+18 dB — loud</option>
+    <option value="24">+24 dB — maximum</option>
+  </select>
+  <p class="hint">Preamp is split in two: half before the EQ, half after it.
+  v3 ships at +12 dB, v4 at +18 dB, v5 at +24 dB.</p>
+
+  <label for="ott">3. OTT depth (Xfer OTT, upward / downward multiband)</label>
+  <select id="ott">
+    <option value="10">10% — gentle, clear</option>
+    <option value="30">30% — strong lift</option>
+    <option value="40" selected>40% — very strong</option>
+    <option value="50">50% — maximum, harsh if your room is noisy</option>
+  </select>
+  <p class="hint">OTT lifts quiet parts the most — including breaths, fan and
+  keyboard noise. If it crackles or hisses, turn OTT down first.</p>
+
+  <label for="loudmax">4. LoudMax threshold (limiter drive)</label>
+  <select id="loudmax">
+    <option value="-9">-9 dB — gentle drive</option>
+    <option value="-18">-18 dB — strong drive</option>
+    <option value="-21" selected>-21 dB — very strong drive</option>
+    <option value="-24">-24 dB — maximum drive</option>
+  </select>
+  <p class="hint">Lower threshold = more drive = louder, more squashed.
+  The Output (ceiling) stays fixed by the base preset and is never raised.</p>
+</div>
+
+<div class="card">
+  <h2>Estimate</h2>
+  <div class="stats">
+    <div class="stat">
+      <div>Estimated perceived loudness</div>
+      <div class="big" id="loudness">—</div>
+      <div class="hint" id="loudnessNote"></div>
+    </div>
+    <div class="stat">
+      <div>Distortion risk</div>
+      <div class="big" id="risk">—</div>
+      <div class="hint" id="riskNote"></div>
+    </div>
+    <div class="stat">
+      <div>Limiter ceiling (fixed)</div>
+      <div class="big" id="ceiling">—</div>
+      <div class="hint">Never raise LoudMax Output above this.</div>
+    </div>
+  </div>
+  <p class="hint" id="formula"></p>
+</div>
+
+<div class="card">
+  <h2>Generated config.txt</h2>
+  <p class="hint">Copy this into
+  <code>C:\Program Files\EqualizerAPO\config\config.txt</code> (back up the old
+  one first). The VST lines are comments — add the VSTs in the Configuration
+  Editor, in the order listed, using the exact settings in the base preset's
+  <code>VST-SETTINGS.txt</code>.</p>
+  <pre id="output"></pre>
+  <button id="copyBtn" type="button">Copy config.txt</button>
+  <button id="dlBtn" type="button">Download config.txt</button>
+  <span id="copyMsg"></span>
+</div>
+
+<div class="card">
+  <h2>After copying — do this or it will not work</h2>
+  <ol>
+    <li>Configurator &gt; <strong>Capture devices</strong> &gt; tick your microphone only.</li>
+    <li>Configuration Editor &gt; add the VSTs in the order in the generated file.</li>
+    <li>Discord: Input 100%, AGC OFF, Noise Suppression OFF, Echo Cancellation OFF, Audio Subsystem <strong>Legacy</strong>.</li>
+    <li>Discord Mic Test: whisper, normal, shout — all loud, no crackle.</li>
+  </ol>
+  <p>Full guide: <code>QUICK-START.md</code>. If it crackles:
+  <code>TROUBLESHOOTING.md</code>. Safety: <code>docs/SAFETY.md</code>.</p>
+</div>
+
+<script>
+"use strict";
+// Base presets — values copied from the repo's own configs (2026-12-10).
+// v3: config-v3-CLEAR-PEAK.txt, v4: config-v4-ULTRA-LOUD.txt,
+// v5: config-v5-MAXIMUM-LOUD.txt
+var BASES = {
+  v3: {
+    label: "v3 CLEAR PEAK",
+    preamp: 12, ott: 10, loudmax: -9, ceiling: -1.0, perceived: 25,
+    eq: [[120, 2], [300, -2], [1000, 2], [2500, 4], [4000, 3], [6500, 2]],
+    hsc: -1,
+    comps: "ReaComp 3:1, Threshold -24 dB, Attack 5 ms, Makeup +8 dB",
+    chain: [
+      "ReaFIR (reafir-standalone.dll) - Subtract, noise profile",
+      "ReaGate (reagate-standalone.dll) - Threshold -45 dB",
+      "TDR Nova - Dynamic EQ +2 dB at 3 kHz, de-esser 6500 Hz 4:1",
+      "ReaComp (reacomp-standalone.dll) - 3:1, -24 dB, +8 dB makeup",
+      "OTT (OTT.dll) - Depth {OTT}%",
+      "ReaXcomp (reaxcomp-standalone.dll) - 2:1, Threshold -24 dB, Makeup +2 dB",
+      "LoudMax64.dll - Threshold {LOUDMAX} dB, Output {CEILING} dB, Link ON, ISP ON",
+      "ReaLimit (realimit-standalone.dll) - Ceiling {CEILING} dB, Brickwall ON"
+    ]
+  },
+  v4: {
+    label: "v4 ULTRA LOUD CLEAR",
+    preamp: 18, ott: 40, loudmax: -21, ceiling: -0.5, perceived: 48,
+    eq: [[120, 3], [300, -3], [1000, 4], [2500, 7], [4000, 6], [6500, 4]],
+    hsc: -3,
+    comps: "ReaComp-1 5:1 +12 dB makeup, ReaComp-2 4:1 +8 dB makeup",
+    chain: [
+      "ReaFIR (reafir-standalone.dll) - Subtract, noise profile",
+      "ReaGate (reagate-standalone.dll) - Threshold -45 dB",
+      "TDR Nova - Dynamic EQ +4 dB at 3 kHz, de-esser 6500 Hz 4:1",
+      "ReaComp-1 (reacomp-standalone.dll) - 5:1, -30 dB, +12 dB makeup",
+      "OTT (OTT.dll) - Depth {OTT}%",
+      "ReaComp-2 (reacomp-standalone.dll) - 4:1, -24 dB, +8 dB makeup",
+      "ReaXcomp (reaxcomp-standalone.dll) - 3:1, Threshold -24 dB, Makeup +4 dB",
+      "TDR Kotelnikov - Threshold -18 dB, Ratio 4:1, Makeup +4 dB",
+      "LoudMax64.dll - Threshold {LOUDMAX} dB, Output {CEILING} dB, Link ON, ISP ON",
+      "ReaLimit (realimit-standalone.dll) - Ceiling {CEILING} dB, Brickwall ON"
+    ]
+  },
+  v5: {
+    label: "v5 MAXIMUM LOUDNESS",
+    preamp: 24, ott: 50, loudmax: -24, ceiling: -0.3, perceived: 58,
+    eq: [[120, 4], [300, -3], [1000, 5], [2500, 8], [4000, 7], [6500, 5], [8000, 4]],
+    hsc: -3,
+    comps: "ReaComp-1 6:1 +14 dB, ReaComp-2 5:1 +10 dB, ReaComp-3 3:1 +6 dB",
+    chain: [
+      "ReaFIR (reafir-standalone.dll) - Subtract, noise profile",
+      "ReaGate (reagate-standalone.dll) - Threshold -40 dB",
+      "TDR Nova - Dynamic EQ +5 dB at 3 kHz, de-esser 6500 Hz 4:1, exciter +4 dB at 8 kHz",
+      "ReaComp-1 (reacomp-standalone.dll) - 6:1, -32 dB, +14 dB makeup",
+      "OTT (OTT.dll) - Depth {OTT}%",
+      "ReaComp-2 (reacomp-standalone.dll) - 5:1, -26 dB, +10 dB makeup",
+      "ReaXcomp (reaxcomp-standalone.dll) - 4:1, Threshold -24 dB, Makeup +6 dB",
+      "TDR Kotelnikov - Threshold -20 dB, Ratio 5:1, Makeup +6 dB",
+      "ReaComp-3 (reacomp-standalone.dll) - 3:1, -20 dB, +6 dB makeup",
+      "LoudMax64.dll - Threshold {LOUDMAX} dB, Output {CEILING} dB, Link ON, ISP ON",
+      "ReaLimit (realimit-standalone.dll) - Ceiling {CEILING} dB, Brickwall ON"
+    ]
+  }
+};
+
+function fmt(n) {
+  // Format a ceiling like -0.5 as "-0.5", -1.0 as "-1.0".
+  return (n < 0 ? "-" : "") + Math.abs(n).toFixed(1);
+}
+
+function estimate(base, preamp, ott, loudmax) {
+  // Perceived loudness estimate, in dB over raw mic.
+  // Start at the base preset's measured perceived loudness, then adjust:
+  // +0.5 dB per extra dB of Preamp, +0.15 dB per extra % of OTT,
+  // +0.3 dB per extra dB of LoudMax drive. Clamped to 20-60 dB.
+  var perceived = base.perceived
+    + (preamp - base.preamp) * 0.5
+    + (ott - base.ott) * 0.15
+    + ((-loudmax) - (-base.loudmax)) * 0.3;
+  perceived = Math.max(20, Math.min(60, Math.round(perceived)));
+  // Distortion risk score. v3 defaults score 0 (Low), v4 defaults 23.1
+  // (Medium), v5 defaults 34 (High).
+  var score = (preamp - 12) * 1.0 + (ott - 10) * 0.25 + ((-loudmax) - 9) * 0.8;
+  var risk = score < 12 ? "Low" : (score <= 27 ? "Medium" : "High");
+  return { perceived: perceived, score: score, risk: risk };
+}
+
+function buildConfig(base, preamp, ott, loudmax) {
+  var first = Math.ceil(preamp / 2);
+  var second = preamp - first;
+  var ceiling = fmt(base.ceiling);
+  var lines = [];
+  lines.push("# Generated by tools/preset-builder.html - " + base.label + " base");
+  lines.push("# Preamp +" + preamp + " dB, OTT " + ott + "%, LoudMax " + loudmax + " dB, ceiling " + ceiling + " dB");
+  lines.push("# WARNING: Never raise LoudMax Output above " + ceiling + " dB.");
+  lines.push("# If it distorts: lower OTT first, then raise LoudMax threshold.");
+  lines.push("");
+  lines.push("Device: Microphone");
+  lines.push("");
+  lines.push("Preamp: " + first + " dB");
+  lines.push("");
+  lines.push("Filter 1: ON HP Fc 80 Hz");
+  lines.push("Filter 2: ON HP Fc 80 Hz");
+  var i;
+  for (i = 0; i < base.eq.length; i++) {
+    var f = base.eq[i];
+    var gain = (f[1] >= 0 ? "+" : "") + f[1];
+    lines.push("Filter " + (i + 3) + ": ON PK Fc " + f[0] + " Hz Gain " + gain + " dB Q 1.0");
+  }
+  lines.push("Filter " + (base.eq.length + 3) + ": ON HSC Fc 10000 Hz Gain " + base.hsc + " dB Q 0.7");
+  lines.push("");
+  lines.push("Preamp: " + second + " dB");
+  lines.push("");
+  lines.push("# VST CHAIN - add in Configuration Editor, in this order:");
+  lines.push("# " + base.comps);
+  for (i = 0; i < base.chain.length; i++) {
+    var step = base.chain[i]
+      .replace("{OTT}", String(ott))
+      .replace("{LOUDMAX}", String(loudmax))
+      .replace("{CEILING}", ceiling);
+    lines.push("# " + (i + 1) + ". " + step);
+  }
+  lines.push("");
+  lines.push("Device: all");
+  lines.push("");
+  lines.push("# TEST: Discord Mic Test - whisper, normal, shout. All loud, no crackle.");
+  return lines.join("\n");
+}
+
+function update() {
+  var baseKey = document.getElementById("base").value;
+  var base = BASES[baseKey];
+  var preamp = parseInt(document.getElementById("preamp").value, 10);
+  var ott = parseInt(document.getElementById("ott").value, 10);
+  var loudmax = parseInt(document.getElementById("loudmax").value, 10);
+  var est = estimate(base, preamp, ott, loudmax);
+
+  document.getElementById("output").textContent = buildConfig(base, preamp, ott, loudmax);
+
+  var loudEl = document.getElementById("loudness");
+  loudEl.textContent = "~+" + est.perceived + " dB";
+  document.getElementById("loudnessNote").textContent =
+    "Base " + base.label + " is ~+" + base.perceived + " dB. " +
+    "Your settings move it to ~+" + est.perceived + " dB. " +
+    "0 dBFS is the physical maximum — everything is capped at the ceiling.";
+  var riskEl = document.getElementById("risk");
+  riskEl.textContent = est.risk + " (score " + est.score.toFixed(1) + ")";
+  riskEl.className = "big risk-" + est.risk.toLowerCase();
+  var riskNote = {
+    Low: "Safe for daily use. If it is still too quiet, move the mic to 15 cm first.",
+    Medium: "Loud and usually clear. Watch for hiss on quiet words and crackle on shouts.",
+    High: "Maximum loudness, maximum squash. Expect noise and possible distortion. Use for short bursts, not all day, and stop if people say it hurts."
+  }[est.risk];
+  document.getElementById("riskNote").textContent = riskNote;
+  document.getElementById("ceiling").textContent = fmt(base.ceiling) + " dB";
+  document.getElementById("formula").textContent =
+    "Estimate: base ~+" + base.perceived + " dB, +0.5 dB per extra Preamp dB, " +
+    "+0.15 dB per extra OTT %, +0.3 dB per extra LoudMax drive dB, clamped 20-60 dB. " +
+    "Risk score: (Preamp-12) x 1.0 + (OTT-10) x 0.25 + (drive-9) x 0.8. " +
+    "Low < 12, Medium 12-27, High > 27.";
+  document.getElementById("copyMsg").textContent = "";
+}
+
+function copyConfig() {
+  var text = document.getElementById("output").textContent;
+  var msg = document.getElementById("copyMsg");
+  function done() { msg.textContent = "Copied! Paste it into config.txt."; }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { msg.textContent = "Copy failed — select the text manually."; }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+}
+
+function downloadConfig() {
+  var text = document.getElementById("output").textContent;
+  var blob = new Blob([text], { type: "text/plain" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "config.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+
+document.getElementById("base").addEventListener("change", update);
+document.getElementById("preamp").addEventListener("change", update);
+document.getElementById("ott").addEventListener("change", update);
+document.getElementById("loudmax").addEventListener("change", update);
+document.getElementById("copyBtn").addEventListener("click", copyConfig);
+document.getElementById("dlBtn").addEventListener("click", downloadConfig);
+update();
+</script>
+</body>
+</html>
