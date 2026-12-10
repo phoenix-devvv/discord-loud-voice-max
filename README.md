@@ -5,10 +5,10 @@ Your voice, as loud as Discord can cleanly receive it.
 
 ## Start here — new in this repo
 - **QUICK-START.md** — 5 minutes to loud voice, no reinstall
-- **SWITCH-PRESET.bat** — switch any preset 1-12 in 10 seconds, no reinstall, auto-backup
+- **SWITCH-PRESET.bat** — switch any preset 1-14 in 10 seconds, no reinstall, auto-backup
 - **TROUBLESHOOTING.md** — no effect, distortion, noise, esses, VST won't load
 - **FAQ.md** — which preset, can I go louder than v5, ban risk, uninstall
-- **CHANGELOG.md** — what changed in v1-v5
+- **CHANGELOG.md** — what changed in v1-v7
 - **LICENSE** — MIT
 
 ## All presets — pick one
@@ -27,8 +27,21 @@ Your voice, as loud as Discord can cleanly receive it.
 | 07 Crisp Studio Air | `ultimate/presets/07-crisp-studio-air/` | ~+25 dB | Bright, streaming |
 | v4 ULTRA LOUD CLEAR | `v4/` / `ultimate/presets/08-ultra-loud-clear/` | ~+48 dB | Louder than v2, still clear |
 | **v5 MAXIMUM LOUDNESS** | `v5/` / `ultimate/presets/09-maximum-loudness/` | **~+58 dB** | **Absolute maximum** |
+| v6 ADVANCED SMART | `v6/` / `ultimate/presets/10-advanced-smart/` | ~+52 dB | Loud + smart, less squashed than v5 |
+| v7 STREAMER LOW-LATENCY | `v7/` / `ultimate/presets/11-streamer-low-latency/` | ~+42 dB | Streaming + Discord, low CPU / low latency |
 
 v5 is the physical maximum: everything pushed to -0.3 dB, 0.3 dB below the 0 dBFS ceiling. Nothing can be louder without clipping.
+
+v6 gives back 6 dB to buy back dynamics (OTT 35%, 2 compressors, detector HP 200 Hz). v7 gives back more (OTT 15%, 1 compressor, no multiband) to buy back low latency and low CPU for streaming + Discord at the same time.
+
+## Tools — build and check your own preset
+
+| Tool | What it does |
+|---|---|
+| `tools/preset-builder.html` | Offline web page: pick base preset, Preamp, OTT, LoudMax — it generates your `config.txt` with Copy + Download, and shows loudness + distortion risk |
+| `tools/loudness-simulator.py` | CLI simulator: put in whisper / normal / shout levels, get capped output for v3/v4/v5/v6 (v7 not added yet — use `v7/test-v7.py` for v7) |
+| `tools/preset-validator.py` | Checks any config in the repo: Preamp total, filter syntax, max EQ boost, limiter ceiling — v7 passes clean |
+| `tools/gain-calculator.py` | Mic distance gain: 60 cm → 15 cm = +12 dB, and any other distance |
 
 ## What you got
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## v7 — 2026-12-10 — STREAMER LOW-LATENCY
+- New preset v7 / 11 Streamer Low-Latency: 1x ReaComp (Attack 1 ms, Release 80 ms, +9 dB makeup), OTT 15% only, NO multiband stage, light Kotelnikov glue 2:1 +3 dB, LoudMax -18 dB / -0.6 dB, Preamp +16 dB, EQ +6 dB, 9 filters. ~+42 dB perceived, low CPU, low latency.
+- Built for streaming on OBS + Discord at the same time, on one PC, for hours. 8 VSTs instead of 10.
+- Test: test-v7.py passed, all outputs capped at -0.6 dB, no clip in simulation. Preset validator: v7 passes clean (Preamp +16 dB, 9 filters, max EQ +6 dB, ceiling -0.60 dB).
+- SWITCH-PRESET.ps1/.bat: options 13 (v6) and 14 (v7) added; option 4 FIXED — it pointed to v3\config-v3-CLEAR-PEAK.txt, which does not exist on GitHub, and now points to ultimate\presets\01-clear-peak\config.txt (same v3 Clear Peak preset). Switcher now 1-14, auto-backup and option 0 restore unchanged.
+- GitHub: v7/ + ultimate/presets/11-streamer-low-latency/ to be uploaded (not yet uploaded at time of writing).
+
+## v6 — 2026-12-10 — ADVANCED SMART
+- New preset v6 / 10 Advanced Smart: 2x ReaComp (+20 dB makeup), OTT 35%, LoudMax -22 dB / -0.4 dB, Preamp +20 dB, EQ +7 dB, detector HP 200 Hz (sidechain-aware), no ReaComp-3. ~+52 dB perceived — 6 dB below v5 by design, 4 dB above v4, less squashed.
+- New: tools/preset-validator.py (22 configs checked: 11 PASS clean, 11 PASS with warnings, 0 FAIL), tools/VALIDATION-REPORT.md, tools/ADVANCED-TOOLS.md, .github/workflows/test-presets.yml (CI runs all preset tests on every push), docs/CHANGELOG-V6.md.
+- Test: test-v6.py passed, all outputs capped at -0.4 dB, no clip in simulation.
+- GitHub: v6/ commits 39309fe, 3404af0, 25ad039, 3d73046, a66d225, afdc8f1.
+
 ## v5 — 2026-12-10 — MAXIMUM LOUDNESS
 - New preset v5 / 09 Maximum Loudness: 3x ReaComp (+30 dB makeup), OTT 50%, LoudMax -24 dB / -0.3 dB, Preamp +24 dB, EQ +8 dB, exciter +4 dB at 8 kHz. ~+58 dB perceived, physical maximum.
 - New: ReaComp-3 maximizer stage, harmonic exciter.
