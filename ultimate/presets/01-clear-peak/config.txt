@@ -1,0 +1,96 @@
+# ============================================================
+# DISCORD LOUD VOICE v3 - CLEAR PEAK LOUDNESS
+# Equalizer APO 1.4.2 - for MICROPHONE only (Discord)
+# Built 2026-12-10 - RECOMMENDED version
+#
+# USER RULE (remember this): Loud, but NOT distorted.
+# Clear, perfectly set peak loudness.
+#
+# v1 was loud. v2 MAX PLUS was louder but too squashed -
+# OTT 30%, Preamp +24 dB, LoudMax -0.1 dB can distort / hiss.
+# v3 fixes that with proper gain staging:
+#
+#  - Lower total gain, gentler compression, slower attack
+#    so transients / consonants stay clear, not crushed.
+#  - Limiter ceiling at -1.0 dB (not -0.1 dB) with ISP ON,
+#    so true peaks never clip, even on Discord.
+#  - De-esser + noise gate, so loud does not mean noisy.
+#  - Peak gain check: Preamp +12 + EQ max +4 = +16 dB peak,
+#    compressor pulls loud peaks down ~6 dB, makeup +8 dB,
+#    LoudMax -9 dB threshold adds loudness, ceiling -1.0 dB
+#    stops clipping. Result: loud, clear, no crackle.
+#
+# If v3 still distorts on YOUR mic, it is not the preset -
+# lower Windows Mic Boost first, then Preamp to +8 dB.
+# ============================================================
+
+Device: Microphone
+
+# --- STAGE 0: CLEAN FIRST ---
+# ReaFIR (Subtract) or RNNoise as a VST in the Editor, BEFORE gain.
+# See VST-CHAIN-V3-SETTINGS.txt Stage 0.
+# Clean input = clear output. Gain after noise = noisy loudness.
+
+# --- STAGE 1: GAIN - SPLIT, GENTLE ---
+# +8 dB before EQ, +4 dB after EQ = +12 dB total (v2 was +24 dB)
+Preamp: 8 dB
+
+# --- STAGE 2: CLEAR PEAK EQ ---
+# Rumble cut x2, so boost doesn't amplify desk thumps.
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON HP Fc 80 Hz
+# Warmth, small - thin voice sounds harsh when loud
+Filter 3: ON PK Fc 120 Hz Gain 2 dB Q 0.7
+# Mud cut, small - big cuts make voice hollow
+Filter 4: ON PK Fc 300 Hz Gain -2 dB Q 1.0
+# Clarity
+Filter 5: ON PK Fc 1000 Hz Gain 2 dB Q 1.0
+# PRESENCE - clear loudness lives here, but +4 dB not +7 dB.
+# +7 dB at 2.5 kHz was harsh. +4 dB is loud and clear.
+Filter 6: ON PK Fc 2500 Hz Gain 4 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 3 dB Q 1.2
+# Air, small
+Filter 8: ON PK Fc 6500 Hz Gain 2 dB Q 1.0
+# Tame sibilance - loud esses distort first
+Filter 9: ON HSC Fc 10000 Hz Gain -1 dB Q 0.7
+
+Preamp: 4 dB
+
+# --- STAGE 3-7: DLL CHAIN (add in Editor, in this order) ---
+# 0. ReaFIR (reafir-standalone.dll) - Subtract, noise profile
+# 1. ReaGate (reagate-standalone.dll) - Gate, Threshold -45 dB
+#    Cuts room noise in pauses, so pauses are silent, voice is clear.
+# 2. TDR Nova - Dynamic EQ, de-esser + gentle presence
+# 3. ReaComp (reacomp-standalone.dll) - GENTLE: 3:1, -24 dB, +8 dB makeup
+#    Attack 5 ms (not 1 ms) - preserves consonants, no pumping.
+# 4. OTT (Xfer OTT) - Depth 10% ONLY (v2 was 30%)
+#    Just a touch of upward lift. If in doubt, bypass OTT.
+# 5. ReaXcomp (reaxcomp-standalone.dll) - Gentle multiband 2:1
+# 6. LoudMax64.dll - Threshold -9 dB, Output -1.0 dB, Link ON, ISP ON
+# 7. ReaLimit (realimit-standalone.dll) - Ceiling -1.0 dB, Brickwall ON
+#
+# Add via: Configuration Editor > green + > Plugins > VST Plugin
+# Exact knob values in VST-CHAIN-V3-SETTINGS.txt
+#
+# Template (Editor will replace):
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reafir-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reagate-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\TDR Nova.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\OTT.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\LoudMax64.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\realimit-standalone.dll"
+
+Device: all
+
+# --- CLEAR TEST (do this before going live) ---
+# 1. Discord Mic Test: speak normal, whisper, shout.
+#    All 3 should be loud AND clear, no crackle, no hiss.
+# 2. Say "ssss" and "shhh" - if it hisses / pierces, TDR Nova
+#    de-esser threshold is too high. Lower it to -24 dB.
+# 3. Stay silent 3 seconds - if you hear fan / hiss, ReaGate
+#    threshold is too low. Raise it to -40 dB.
+# 4. If it crackles on loud words only: LoudMax is doing its job,
+#    but input is too hot. Lower FIRST Preamp 8 dB -> 6 dB.
+#    Do NOT raise LoudMax Output above -1.0 dB.

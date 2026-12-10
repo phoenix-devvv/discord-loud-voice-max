@@ -1,0 +1,126 @@
+DISCORD LOUD VOICE v3 - CLEAR PEAK LOUDNESS - DLL SETTINGS
+Equalizer APO 1.4.2 - Add via Configuration Editor > + > Plugins > VST Plugin
+Order is top to bottom. Use 64-bit VST2 DLLs ONLY.
+Rule for v3: gentle, slow, clear. If a stage makes it harsh, bypass that stage.
+
+================================================================
+STAGE 0 - ReaFIR - Noise Reduction (ReaPlugs)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\reafir-standalone.dll
+  Mode: Subtract
+  Build noise profile from 5 seconds of silence, then turn auto-build OFF.
+  Alternative: RNNoise by werman, 48 kHz only, no setup.
+
+================================================================
+STAGE 1 - ReaGate - Noise Gate (ReaPlugs)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\reagate-standalone.dll
+  Job: Silence in pauses. Clear voice = voice + silence, not voice + hiss.
+  Threshold: -45 dB
+  Attack:    5 ms
+  Release:   150 ms
+  Hold:      50 ms
+  Hysteresis: 6 dB
+  If your quiet words get cut off, lower Threshold to -50 dB.
+
+================================================================
+STAGE 2 - TDR Nova - Dynamic EQ (Tokyo Dawn Labs, free, v2.2.3)
+  File: C:\Program Files\VSTPlugins\TDR Nova.dll
+  Download: https://www.tokyodawn.net/tdr-nova/
+  HP Filter: 80 Hz, 24 dB/oct
+  Band 1 - Bell 250 Hz, Gain -2 dB, Q 1.0, Dynamics OFF
+  Band 2 - Bell 3000 Hz, Gain +2 dB, Q 1.0, Dynamics ON,
+           Threshold -24 dB, Ratio 2:1, Attack 5 ms, Release 120 ms
+           (gentle dynamic presence)
+  Band 3 - Bell 6500 Hz, Gain 0 dB, Q 2.5, Dynamics ON,
+           Threshold -21 dB, Ratio 4:1, Attack 1 ms, Release 60 ms
+           (de-esser - strong, so loud esses stay clear)
+  Band 4 - High Shelf 10000 Hz, Gain -1 dB, Q 0.7, Dynamics OFF
+  Wideband compressor: OFF
+
+================================================================
+STAGE 3 - ReaComp - Main Compressor, GENTLE (ReaPlugs)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll
+  This is the clarity fix vs v2. Slower attack, lower ratio.
+
+  Threshold:    -24 dB  (v2 was -36 dB)
+  Ratio:        3.0 : 1 (v2 was 8:1)
+  Knee:         6.0 dB
+  Attack:       5.0 ms  (v2 was 1.0 ms - 1 ms crushes consonants)
+  Release:      150 ms  (v2 was 80 ms - longer = smoother, less pumping)
+  Pre-comp:     5 ms
+  RMS size:     5 ms    (v2 was 1 ms - 5 ms is smoother for voice)
+  Detector:     Main Input L+R
+  Auto make-up: OFF
+  Wet:          +0.0 dB
+  Dry:          -inf
+  Make-up gain: +8 dB   (v2 was +15 dB)
+
+  Expect 3-6 dB gain reduction on normal speech, 6-9 dB on loud words.
+  If gain reduction is pinned at 12+ dB all the time, Threshold is too low.
+
+================================================================
+STAGE 4 - OTT - Upward Compression, GENTLE (Xfer Records, free, v1.37)
+  File: C:\Program Files\VSTPlugins\OTT.dll
+  Download: https://xferrecords.com/freeware
+  Depth:        10%  (v2 was 30% - 30% lifts breaths/noise and sounds harsh)
+  Time:         100%
+  Upward:       100%
+  Downward:     100%
+  In Gain:      0 dB
+  Out Gain:     0 dB
+  If OTT still sounds harsh at 10%, BYPASS OTT entirely.
+  v3 is clear without OTT - ReaComp + LoudMax alone are enough.
+  If OTT VST2 is not available, skip it - do not use VST3 in APO.
+
+================================================================
+STAGE 5 - ReaXcomp - Multiband, GENTLE (ReaPlugs)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll
+  Threshold per band: -24 dB
+  Ratio per band:     2.0 : 1 (v2 was 4:1)
+  Attack:             10 ms
+  Release:            150 ms
+  Make-up per band:   +2 dB
+  Optional - bypass if voice sounds thin.
+
+================================================================
+STAGE 6 - LoudMax - Limiter 1 (Thomas Mundt, free)
+  File: C:\Program Files\VSTPlugins\LoudMax64.dll
+  Download: https://loudmax.blogspot.com
+  Threshold: -9 dB   (v2 was -18 dB - -9 dB is loud but not squashed)
+  Output:    -1.0 dB (v2 was -0.1 dB - -1.0 dB leaves true-peak headroom)
+  Link:      ON
+  ISP:       ON (Inter-Sample Peak - MUST be ON for clear peaks)
+
+================================================================
+STAGE 7 - ReaLimit - Limiter 2, Final Ceiling (ReaPlugs)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\realimit-standalone.dll
+  Ceiling:   -1.0 dB
+  Brickwall: ON
+  Nothing goes over -1.0 dB. This is the clear-peak guarantee.
+
+================================================================
+GAIN STAGING - WHY v3 DOESN'T DISTORT
+  Windows Mic Boost: +20 dB (not +30 dB if your mic is already loud)
+  Windows Input: 100%
+  APO Preamp: +8 + +4 = +12 dB
+  EQ max boost: +4 dB at 2.5 kHz
+  ReaComp: -6 dB peaks, +8 dB makeup = net +2 dB on peaks
+  OTT 10%: +2-3 dB perceived on quiet parts only
+  LoudMax -9 dB: +9 dB loudness, capped at -1.0 dB
+  Peak output: -1.0 dB max, RMS around -18 to -12 dB on normal speech.
+  That is loud in Discord, with 1 dB of safety headroom.
+
+  If you hear distortion, check in this order:
+  1. Windows Mic Boost too high? Lower to +10 dB.
+  2. Discord Input Volume > 100%? Keep at 100%.
+  3. Discord AGC ON? Must be OFF - it fights the limiter.
+  4. First Preamp too high? 8 dB -> 6 dB.
+  Never fix distortion by raising the limiter output.
+
+DISCORD SETTINGS (same as v1/v2, critical for clarity):
+  Input Device: your mic
+  Input Volume: 100%
+  Input Sensitivity: Auto OFF, set low
+  Noise Suppression: OFF
+  Echo Cancellation: OFF
+  Automatic Gain Control: OFF
+  Audio Subsystem: Legacy
