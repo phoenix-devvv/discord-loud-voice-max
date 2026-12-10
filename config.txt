@@ -1,0 +1,81 @@
+# ============================================================
+# DISCORD LOUD VOICE - MAX / NO-COMPROMISE
+# Equalizer APO 1.4.2 - for MICROPHONE only (Discord)
+# Built 2026-12-10
+#
+# HOW LOUD IS THIS?
+# Preamp +18 dB + Peak EQ up to +6 dB + ReaComp makeup +12 dB
+# + LoudMax Threshold -12 dB = ~ +30 dB perceived loudness.
+# The LoudMax limiter at the end is NOT a volume limit -
+# it is what lets you go this loud WITHOUT digital clipping.
+# Without it, +18 dB alone would just distort. With it,
+# quiet words get pushed up and loud peaks are capped at -0.3 dB.
+# That is the loudest clean signal Discord can receive.
+#
+# DO NOT paste this without the Device line below.
+# Without it, this will also boost your headphones/speakers.
+# ============================================================
+
+# --- 1. TARGET ONLY YOUR MIC ---
+# "Microphone" is a partial match - it matches
+# "Microphone (Realtek Audio)", "USB Microphone", etc.
+# If you have 2 mics, use a longer name, e.g. Device: Microphone Realtek
+Device: Microphone
+
+# --- 2. AMPLIFIER - STAGE 1: PREAMP ---
+# This is the main amplifier. +18 dB is MAX for a normal mic.
+# If your mic is already loud, start at +12 dB and go up.
+Preamp: 18 dB
+
+# --- 3. PEAK LOUDNESS EQ - STAGE 2 ---
+# Cut rumble first (x2 = 24 dB/oct), so the boost doesn't amplify desk noise.
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON HP Fc 80 Hz
+# Body / warmth - makes voice sound full, not thin
+Filter 3: ON PK Fc 120 Hz Gain 3 dB Q 0.7
+# Cut mud - 300 Hz boom from a close mic
+Filter 4: ON PK Fc 300 Hz Gain -3 dB Q 1.0
+# Clarity
+Filter 5: ON PK Fc 1000 Hz Gain 3 dB Q 1.0
+# PRESENCE - this is where loudness lives. Human ear is most
+# sensitive here, so +6 dB here sounds much louder than +6 dB at 100 Hz.
+Filter 6: ON PK Fc 2500 Hz Gain 6 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 5 dB Q 1.2
+# Air / intelligibility
+Filter 8: ON PK Fc 6500 Hz Gain 3 dB Q 1.0
+# Tame harsh sibilance so the loud boost doesn't hiss
+Filter 9: ON HSC Fc 10000 Hz Gain -2 dB Q 0.7
+
+# --- 4. DLL CHAIN - STAGE 3: COMPRESSOR + LIMITER ---
+# Equalizer APO has NO built-in compressor/limiter.
+# Loudness without these is just clipping. These DLLs do it.
+#
+# INSTALL FIRST (see README.md / INSTALL-LOUD-VOICE.ps1):
+#  1. ReaPlugs 64-bit - C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll
+#  2. ReaPlugs 64-bit - C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll
+#  3. LoudMax 64-bit - C:\Program Files\VSTPlugins\LoudMax64.dll
+#  4. Optional: RNNoise - for noise, BEFORE the compressor
+#
+# ADD THEM IN THE EDITOR - DO NOT just uncomment the lines below:
+#  Configuration Editor > green + > Plugins > VST Plugin
+#  Add in THIS order, top to bottom:
+#   1. reacomp-standalone.dll
+#   2. reaxcomp-standalone.dll
+#   3. LoudMax64.dll
+#  The Editor will write the correct VSTPlugin: line with ChunkData.
+#  Exact knob settings for each are in VST-CHAIN-SETTINGS.txt
+#
+# Template lines (Editor will replace these):
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\LoudMax64.dll"
+
+# --- 5. END MIC SECTION ---
+# Everything below this applies to all devices again.
+Device: all
+
+# If this sounds distorted in Discord Mic Test:
+#  1. Lower Preamp to 12 dB first - keep the EQ and VSTs.
+#  2. Check LoudMax is last and Output is -0.3 dB, ISP ON.
+#  3. In Discord turn OFF Automatic Gain Control and Noise Suppression.
+#     Discord's own processing fights this chain.

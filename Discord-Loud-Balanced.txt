@@ -1,0 +1,19 @@
+# DISCORD LOUD VOICE - BALANCED (fallback if MAX distorts)
+# Same chain as config.txt, but Preamp +10 dB instead of +18 dB
+# and gentler presence boosts. Use this if MAX crackles on your mic.
+# Copy this file over C:\Program Files\EqualizerAPO\config\config.txt
+Device: Microphone
+Preamp: 10 dB
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON HP Fc 80 Hz
+Filter 3: ON PK Fc 120 Hz Gain 2 dB Q 0.7
+Filter 4: ON PK Fc 300 Hz Gain -2 dB Q 1.0
+Filter 5: ON PK Fc 1000 Hz Gain 2 dB Q 1.0
+Filter 6: ON PK Fc 2500 Hz Gain 4 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 3 dB Q 1.2
+Filter 8: ON PK Fc 6500 Hz Gain 2 dB Q 1.0
+Filter 9: ON HSC Fc 10000 Hz Gain -1 dB Q 0.7
+# Then add VSTs in Editor: ReaComp, then LoudMax - see VST-CHAIN-SETTINGS.txt
+# ReaComp for Balanced: Threshold -24 dB, Ratio 4:1, Makeup +8 dB
+# LoudMax for Balanced: Threshold -9 dB, Output -0.3 dB, Link ON, ISP ON
+Device: all

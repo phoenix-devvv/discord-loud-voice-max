@@ -1,0 +1,111 @@
+# Discord Loud Voice — MAX, No-Compromise
+
+Built 2026-12-10. Equalizer APO 1.4.2 + DLL chain for Discord.
+Your voice, as loud as Discord can cleanly receive it.
+
+## What you got
+
+| File | What it is |
+|---|---|
+| `config.txt` | **MAIN preset — MAX.** Copy to `C:\Program Files\EqualizerAPO\config\config.txt` |
+| `Discord-Loud-Balanced.txt` | Fallback if MAX crackles. Preamp +10 dB instead of +18 dB |
+| `VST-CHAIN-SETTINGS.txt` | Exact knob settings for ReaComp, ReaXcomp, LoudMax |
+| `INSTALL-LOUD-VOICE.ps1` + `.bat` | Auto-installer. Right-click `.bat` > Run as administrator |
+| `README.md` | This file |
+
+## The chain — all the methods, in order
+
+This is why it's loud *and* doesn't just distort:
+
+1. **Windows Mic Boost +30 dB** — Sound Settings > your mic > Levels / Input volume 100%
+2. **Equalizer APO Preamp +18 dB** — the amplifier, in `config.txt`
+3. **Peak EQ** — +6 dB at 2,500 Hz, +5 dB at 4,000 Hz. Presence = perceived loudness. Cut 300 Hz mud, cut 80 Hz rumble x2
+4. **ReaComp (DLL)** — compressor, 6:1, Threshold -30 dB, Makeup +12 dB. Quiet words get pulled up
+5. **ReaXcomp (DLL)** — multiband compressor, 3:1. Bass/mids/highs compressed separately
+6. **LoudMax (DLL)** — brickwall limiter, Threshold -12 dB, Output -0.3 dB, Link ON, ISP ON. Caps peaks at 0 dB so you can drive everything before it hard without clipping
+7. **Discord settings** — Input 100%, AGC OFF, Noise Suppression OFF, Echo Cancellation OFF, Audio Subsystem Legacy
+
+Total perceived gain: ~+30 dB over raw mic.
+
+### About "no limit"
+
+There is a hard limit in digital audio: 0 dBFS. Above that is clipping, not loudness — it sounds like crackling and Discord will suppress it.
+
+So this preset doesn't remove the ceiling, it *uses* it: the limiter sits at -0.3 dB and everything before it is pushed up to that ceiling. That is the loudest clean signal possible. Turning Preamp to +40 dB without a limiter would be quieter in Discord, because it would be distorted.
+
+If MAX still isn't loud enough for you, lower LoudMax Threshold from -12 dB to -15 dB. Don't raise Preamp past +18 dB first.
+
+## Install — 10 minutes
+
+### Option A: Auto (recommended)
+1. Copy this whole folder to your Windows laptop
+2. Right-click `INSTALL-LOUD-VOICE.bat` > **Run as administrator**
+3. It downloads Equalizer APO 1.4.2 and ReaPlugs, installs them, copies `config.txt`
+4. It opens the LoudMax blog — download VST2 64-bit, copy `LoudMax64.dll` to `C:\Program Files\VSTPlugins\`
+5. **Restart your PC**
+
+### Option B: Manual
+1. **Equalizer APO 1.4.2** — https://sourceforge.net/projects/equalizerapo/files/ — download `EqualizerAPO-x64-1.4.2.exe`, run it
+2. **Peace (optional GUI)** — https://sourceforge.net/projects/peace-equalizer-apo-extension/ — easier sliders, not required
+3. **ReaPlugs 2.36 64-bit** — https://www.reaper.fm/reaplugs/ — install, DLLs go to `C:\Program Files\VSTPlugins\ReaPlugs\`
+4. **LoudMax v1.46/1.47** — https://loudmax.blogspot.com — VST2 64-bit zip, copy `LoudMax64.dll` to `C:\Program Files\VSTPlugins\`
+5. Copy `config.txt` from this folder to `C:\Program Files\EqualizerAPO\config\config.txt` (overwrite, backup the old one first)
+6. **Restart your PC**
+
+## The step everyone misses — install it on the MIC
+
+Equalizer APO installs on playback devices by default. For Discord voice you need it on the capture device:
+
+1. Start menu > **Configurator**
+2. Go to the **Capture devices** tab (not Playback)
+3. Tick **your microphone only**, untick everything else, OK
+4. If it has no effect on Windows 11 24H2+, in Configurator > Troubleshooting Options, tick **LFX/GFX**
+5. Restart again if prompted
+
+## Add the DLLs in the Editor
+
+The `config.txt` has the VST lines commented out on purpose — the Editor writes them correctly with your settings saved inside.
+
+1. Start menu > **Configuration Editor**
+2. Open `config.txt` — you should see Preamp 18 dB and the 9 filters
+3. Click green **+** > **Plugins > VST Plugin**, pick:
+   - `C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll`
+4. Click **Open panel**, set the ReaComp values from `VST-CHAIN-SETTINGS.txt`
+5. Repeat for `reaxcomp-standalone.dll` (optional), then `LoudMax64.dll` **last**
+6. Save. Changes are live in 0.5–1.5 seconds, no restart needed after this point.
+
+Use 64-bit VST2 DLLs only. VST3 will not load in Equalizer APO 1.4.2. Put DLLs in `C:\Program Files\VSTPlugins\` or `C:\Program Files\EqualizerAPO\VSTPlugins\`, not in Downloads — the Windows audio service can't read your user folder reliably.
+
+## Discord settings — do this or it will fight the preset
+
+Discord > User Settings > Voice & Video:
+
+- **Input Device:** your microphone (same one you ticked in Configurator)
+- **Input Volume:** 100%
+- **Input Sensitivity:** turn OFF "Automatically determine input sensitivity", set slider low so it doesn't cut you off
+- **Noise Suppression:** None / OFF
+- **Echo Cancellation:** OFF
+- **Automatic Gain Control:** OFF — Discord's AGC will turn you back down if you leave it on
+- **Audio Subsystem:** Legacy (not Experimental — Experimental bypasses Equalizer APO on the mic)
+- **Mic Test:** speak normally, then whisper, then shout. You should be loud on all three, with no crackle.
+
+Also in Windows: Settings > Sound > your mic > Input volume 100%. In the old Sound control panel > Recording > your mic > Levels, set Microphone Boost to +20 to +30 dB if you see it.
+
+## Test it
+
+1. Discord Mic Test first
+2. Then join a voice channel and ask a friend / use a second account: "Am I too loud, distorted, or just loud and clear?"
+3. If crackling: lower Preamp to +12 dB first, keep everything else. Or switch to `Discord-Loud-Balanced.txt`.
+4. If background noise / fan is now loud too: add RNNoise before ReaComp, or lower Preamp and raise LoudMax drive instead.
+
+## Safety note
+
+This is very loud by design. Don't use MAX with headphones as the output device — the `Device: Microphone` line prevents that, but double-check you didn't paste it into a headphone config. If your ears ring or friends say it hurts, turn it down. Loudness that hurts is not a better preset.
+
+## Sources
+
+- Equalizer APO 1.4.2, SourceForge, Jonas Thedering — https://sourceforge.net/projects/equalizerapo/files/
+- Equalizer APO mic + Discord guide — https://equalizer-apo.app/guides/equalizer-apo-microphone/ and https://equalizer-apo.app/guides/equalizer-apo-discord/
+- VST in Equalizer APO — https://equalizer-apo.app/guides/equalizer-apo-vst-plugins/
+- ReaPlugs v2.36 — https://www.reaper.fm/reaplugs/
+- LoudMax — https://loudmax.blogspot.com

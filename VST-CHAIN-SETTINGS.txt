@@ -1,0 +1,89 @@
+DISCORD LOUD VOICE - DLL / VST CHAIN SETTINGS
+Equalizer APO 1.4.2 - Add via Configuration Editor > + > Plugins > VST Plugin
+Order matters: top to bottom = first to last in the chain.
+
+================================================================
+0. OPTIONAL FIRST: RNNoise - Noise Suppression for Voice
+   DLL: Noise Suppression for Voice by werman (free, open source)
+   Only if you have fan / keyboard / room noise.
+   Put it BEFORE ReaComp, otherwise the compressor will
+   amplify the noise too. 48 kHz only.
+   If you don't have noise, SKIP this - it can thin your voice.
+
+================================================================
+1. ReaComp - COMPRESSOR (ReaPlugs v2.36 64-bit)
+   File: C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll
+   Job: Turn down loud peaks, then add make-up gain so
+   QUIET words become loud. This is 50% of the loudness.
+
+   Threshold:    -30 dB
+   Ratio:        6.0 : 1
+   Knee:         6.0 dB
+   Attack:       1.0 ms
+   Release:      100 ms
+   Pre-comp:     5 ms
+   RMS size:     1 ms
+   Detector:     Main Input L+R
+   Auto make-up: OFF  <-- critical, we set makeup manually
+   Wet:          +0.0 dB
+   Dry:          -inf
+   Make-up gain: +12 dB  (in ReaComp, raise the Wet / Output fader)
+
+   You should see 6-12 dB gain reduction when you speak loudly,
+   2-4 dB on normal speech. If it's pinned at max all the time,
+   raise Threshold to -24 dB.
+
+================================================================
+2. ReaXcomp - MULTIBAND COMPRESSOR (ReaPlugs v2.36 64-bit)
+   File: C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll
+   Job: Second-stage loudness. Compresses bass / mids / highs
+   separately, so a loud low thump doesn't duck your whole voice.
+
+   Use the preset: "Base Compression" / default 3-band
+   Threshold per band: -24 dB
+   Ratio per band:     3.0 : 1
+   Attack:             5 ms
+   Release:            100 ms
+   Make-up per band:   +3 dB
+
+   If this sounds too squashed / pumping, turn this stage OFF
+   and keep only ReaComp + LoudMax. It is optional.
+
+================================================================
+3. LoudMax - BRICKWALL LIMITER / MAXIMIZER (v1.46/1.47, VST2 64-bit)
+   File: C:\Program Files\VSTPlugins\LoudMax64.dll
+   Job: The ceiling. NOTHING goes above this, so you can drive
+   everything before it hard without clipping / crackling.
+   This is what makes "no limit" actually work - the limit is
+   at 0 dB, not at a quiet volume.
+
+   Threshold:    -12 dB
+   Output:       -0.3 dB
+   Link:         ON  (Fader Link - Threshold and Output move together)
+   ISP:          ON  (Inter-Sample Peak detection - true peak limiting)
+
+   How it works: Threshold -12 dB adds +12 dB of loudness,
+   Output -0.3 dB stops it clipping. If you want even louder,
+   lower Threshold to -15 dB. If it distorts, raise to -9 dB.
+
+   Alternative final limiter if you don't want LoudMax:
+   ReaLimit (also in ReaPlugs)
+   Ceiling: -0.5 dB, Brickwall: ON
+
+================================================================
+FULL CHAIN SUMMARY - ALL METHODS USED
+  1. Windows Mic Boost +30 dB + Input Volume 100% (Windows Settings)
+  2. Equalizer APO Preamp +18 dB
+  3. Peak EQ: +6 dB at 2.5 kHz, +5 dB at 4 kHz (presence)
+  4. ReaComp 6:1 + 12 dB makeup
+  5. ReaXcomp multiband 3:1
+  6. LoudMax -12 dB threshold / -0.3 dB output
+  7. Discord: Input Volume 100%, AGC OFF, Noise Suppression OFF,
+     Echo Cancellation OFF, Audio Subsystem: Legacy
+  Total perceived gain: ~ +30 dB over your raw mic.
+
+If Discord still sounds quiet after this, it is Discord
+normalizing you - check Discord Mic Test, and check you
+installed Equalizer APO on the CAPTURE device (your mic),
+not on your headphones. In the Configurator, Capture devices
+is a separate tab from Playback devices.
