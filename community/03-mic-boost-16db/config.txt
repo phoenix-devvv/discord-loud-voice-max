@@ -1,0 +1,8 @@
+# 03 Mic Boost +16 dB - Community preset, from Tom's Hardware forum
+# Source: https://forums.tomshardware.com/threads/usb-headset-mic-very-low.2137359/
+# Original forum example: Device: Microphone, Preamp: +16 dB. User settled on +16 dB, more caused hiss.
+# Use: simple loud boost, no EQ. Try this if you just need volume and your room is quiet.
+# If noisy, use 04 RNNoise Noise-First instead, or our v3 Clear Peak.
+Device: Microphone
+Preamp: 16 dB
+Device: all
