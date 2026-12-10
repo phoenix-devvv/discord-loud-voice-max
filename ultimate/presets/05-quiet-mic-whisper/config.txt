@@ -1,0 +1,28 @@
+# 05 - QUIET MIC / WHISPER BOOST - For very quiet mic or far mic
+# Maximum upward lift. Whispers become normal volume.
+# Loudness: Extreme | Clarity: Medium | Distortion risk: Medium-High if noisy room
+# MUST use noise reduction first, or room noise will be very loud.
+# Chain: ReaFIR STRONG > ReaGate -50 dB > ReaComp 8:1 > OTT 25% > LoudMax -1.0 dB
+Device: Microphone
+Preamp: 14 dB
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON HP Fc 80 Hz
+Filter 3: ON PK Fc 120 Hz Gain 2 dB Q 0.7
+Filter 4: ON PK Fc 300 Hz Gain -2 dB Q 1.0
+Filter 5: ON PK Fc 1000 Hz Gain 3 dB Q 1.0
+Filter 6: ON PK Fc 2500 Hz Gain 6 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 5 dB Q 1.2
+Filter 8: ON PK Fc 6500 Hz Gain 3 dB Q 1.0
+Filter 9: ON HSC Fc 10000 Hz Gain -2 dB Q 0.7
+Preamp: 10 dB
+# VSTs in Editor, in order: ReaFIR Subtract (build profile in silence),
+# ReaGate Threshold -50 dB Attack 5 ms Release 120 ms,
+# TDR Nova de-esser ON,
+# ReaComp Threshold -36 dB Ratio 8:1 Attack 2 ms Release 120 ms Makeup +15 dB,
+# OTT Depth 25% Time 100%,
+# LoudMax Threshold -15 dB Output -1.0 dB Link ON ISP ON,
+# ReaLimit Ceiling -1.0 dB.
+# Windows: Mic Boost +30 dB, Input 100% - do this FIRST, before APO.
+# Discord: Input 100%, AGC OFF, Noise Suppression OFF, Echo OFF, Legacy.
+# If room is noisy, use 01-clear-peak instead. This preset is for quiet rooms only.
+Device: all
