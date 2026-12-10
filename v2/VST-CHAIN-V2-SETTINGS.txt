@@ -1,0 +1,143 @@
+DISCORD LOUD VOICE v2 - MAX PLUS - DLL CHAIN SETTINGS
+Equalizer APO 1.4.2 - Add via Configuration Editor > + > Plugins > VST Plugin
+Order is top to bottom. Use 64-bit VST2 DLLs ONLY - VST3 will not load in APO 1.4.2.
+Put DLLs in C:\Program Files\VSTPlugins\ (not Downloads).
+
+================================================================
+STAGE 0 - NOISE FIRST - ReaFIR (ReaPlugs) OR RNNoise
+  File: C:\Program Files\VSTPlugins\ReaPlugs\reafir-standalone.dll
+  Mode: Subtract
+  1. Set Mode to Subtract, click "Automatically build noise profile"
+  2. Stay silent for 5 seconds so it learns room tone
+  3. Uncheck auto-build. Now it removes steady fan/hum only.
+  Alternative: RNNoise by werman - no setup, 48 kHz only.
+  Skip this stage only if your room is silent - otherwise the
+  +40 dB after it will make fan noise very loud.
+
+================================================================
+STAGE 1 - TDR Nova - Dynamic EQ (Tokyo Dawn Labs, free, v2.2.3)
+  File: C:\Program Files\VSTPlugins\TDR Nova.dll
+  Download: https://www.tokyodawn.net/tdr-nova/
+  Job: Boost presence ONLY when you speak, cut harshness ONLY when loud.
+
+  HP Filter: 80 Hz, 24 dB/oct
+  Band 1 - Bell 250 Hz, Gain -2 dB, Q 1.0, Dynamics OFF (static cut mud)
+  Band 2 - Bell 3000 Hz, Gain +3 dB, Q 1.0, Dynamics ON, Threshold -24 dB,
+           Ratio 2:1, Attack 5 ms, Release 100 ms
+           (dynamic presence - boosts when you speak)
+  Band 3 - Bell 6500 Hz, Gain 0 dB, Q 2.0, Dynamics ON, Threshold -18 dB,
+           Ratio 3:1, Attack 1 ms, Release 50 ms
+           (de-esser - tames sibilance only on loud esses)
+  Band 4 - High Shelf 10000 Hz, Gain -2 dB, Q 0.7, Dynamics OFF
+  Wideband compressor: OFF
+
+================================================================
+STAGE 2 - ReaComp - Main Compressor (ReaPlugs v2.36)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll
+  More aggressive than v1.
+
+  Threshold:    -36 dB
+  Ratio:        8.0 : 1
+  Knee:         6.0 dB
+  Attack:       1.0 ms
+  Release:      80 ms
+  Pre-comp:     5 ms
+  RMS size:     1 ms
+  Detector:     Main Input L+R
+  Auto make-up: OFF
+  Wet:          +0.0 dB
+  Dry:          -inf
+  Make-up gain: +15 dB
+
+  Expect 8-15 dB gain reduction on loud speech.
+
+================================================================
+STAGE 3 - OTT - Upward Multiband Compressor (Xfer Records, free, v1.37)
+  File: C:\Program Files\VSTPlugins\OTT.dll
+  Download: https://xferrecords.com/freeware  (OTT freeware page)
+  Job: THE v2 loudness jump. Splits into low/mid/high, turns loud
+  parts down AND quiet parts up in each band. Whispers become loud.
+  OTT is a free multiband compressor that does upward and downward
+  compression at the same time, so quiet details come forward.
+
+  Depth:        30%  (v2 MAX - start here, 15% if too harsh/noisy)
+  Time:         100%
+  Upward:       100%
+  Downward:     100%
+  In Gain:      0 dB
+  Out Gain:     0 dB
+  Low / Mid / High sliders: 0 dB (balanced)
+
+  WARNING: OTT at 30% will lift breaths, keyboard, room noise.
+  That is why Stage 0 noise reduction is mandatory in v2.
+  If OTT VST2 is not available (new Xfer installer is VST3 only),
+  SKIP OTT and use ReaXcomp at 4:1 instead - do not force VST3 into APO.
+
+================================================================
+STAGE 4 - ReaXcomp - Multiband Compressor (ReaPlugs)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll
+  Threshold per band: -24 dB
+  Ratio per band:     4.0 : 1
+  Attack:             5 ms
+  Release:            100 ms
+  Make-up per band:   +3 dB
+
+================================================================
+STAGE 5 - TDR Kotelnikov - Glue Compressor (Tokyo Dawn Labs, free)
+  File: C:\Program Files\VSTPlugins\TDR Kotelnikov.dll
+  Download: https://www.tokyodawn.net/tdr-kotelnikov/
+  Threshold: -18 dB
+  Ratio:     4.0 : 1
+  Attack:    10 ms
+  Release:   100 ms
+  Make-up:   +4 dB
+  This is optional - if the chain sounds pumping, bypass this stage.
+
+================================================================
+STAGE 6 - LoudMax - Limiter 1 (Thomas Mundt, free, v1.46/1.47)
+  File: C:\Program Files\VSTPlugins\LoudMax64.dll
+  Download: https://loudmax.blogspot.com
+  Threshold: -18 dB  (was -12 dB in v1 - 6 dB louder)
+  Output:    -0.1 dB (was -0.3 dB - closer to ceiling)
+  Link:      ON
+  ISP:       ON
+
+================================================================
+STAGE 7 - ReaLimit - Limiter 2, Final Ceiling (ReaPlugs)
+  File: C:\Program Files\VSTPlugins\ReaPlugs\realimit-standalone.dll
+  Ceiling:   -0.1 dB
+  Brickwall: ON
+  This catches inter-sample peaks LoudMax misses. Nothing goes over -0.1 dB.
+
+================================================================
+FULL v2 CHAIN SUMMARY
+  Windows Mic Boost +30 dB + Input 100%
+  + ReaFIR / RNNoise noise cut
+  + Preamp +12 + +12 = +24 dB
+  + Peak EQ +7 dB at 2.5 kHz, +6 dB at 4 kHz
+  + TDR Nova dynamic +3 dB at 3 kHz
+  + ReaComp 8:1, +15 dB makeup
+  + OTT 30% upward compression
+  + ReaXcomp 4:1, +3 dB per band
+  + Kotelnikov 4:1, +4 dB makeup
+  + LoudMax -18 dB threshold
+  + ReaLimit -0.1 dB ceiling
+  + Discord: Input 100%, AGC OFF, Noise Suppression OFF, Echo OFF, Legacy
+  Total perceived: ~ +40 dB over raw mic.
+
+v2 BALANCED (if MAX PLUS is too noisy / harsh):
+  Preamp second stage: 12 dB -> 6 dB
+  ReaComp: Threshold -30 dB, Ratio 6:1, Makeup +12 dB
+  OTT Depth: 30% -> 15%
+  LoudMax: Threshold -18 dB -> -12 dB, Output -0.1 dB
+  Keep TDR Nova + ReaLimit as-is.
+
+OTHER METHODS (if Equalizer APO still doesn't work on your mic):
+  Method A - Voicemeeter Banana (free, vb-audio.com):
+    Mic -> Voicemeeter Hardware Input 1, gain +12 dB, built-in compressor
+    ON, then set Discord Input to "Voicemeeter Output (VB-Audio)".
+    This bypasses APO entirely and works on mics APO can't attach to.
+  Method B - Windows Loudness Equalization (playback only, not mic):
+    Do NOT use for mic - it is for speakers/headphones.
+  Method C - Move mic closer: 60 cm -> 15 cm = ~ +12 dB free, no noise
+    increase. This is the loudest clean gain there is.

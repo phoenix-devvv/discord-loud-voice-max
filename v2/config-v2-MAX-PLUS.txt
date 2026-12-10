@@ -1,0 +1,86 @@
+# ============================================================
+# DISCORD LOUD VOICE v2 - MAX PLUS
+# Equalizer APO 1.4.2 - for MICROPHONE only (Discord)
+# Built 2026-12-10 - LOUDER than v1
+#
+# v1 was: Preamp +18, ReaComp 6:1 +12 makeup, LoudMax -12 dB
+# v2 is:  Preamp +24 total, ReaComp 8:1 +15 makeup,
+#         + OTT upward compression, + TDR Nova dynamic EQ,
+#         + 2 limiters in series, LoudMax -18 dB / -0.1 dB
+# Perceived gain: ~ +40 dB over raw mic, capped at -0.1 dB.
+#
+# WHY v2 IS LOUDER (not just more Preamp):
+# - OTT lifts QUIET parts up (upward compression) - v1 only
+#   turned loud parts down. OTT does both, so whispers get loud.
+# - TDR Nova boosts 3 kHz ONLY when you speak, so presence
+#   doesn't boost room noise in pauses.
+# - 2 limiters in series let you drive LoudMax 6 dB harder
+#   without clipping. ReaLimit catches what LoudMax misses.
+# - Noise reduction FIRST, so the +40 dB doesn't amplify fan noise.
+#
+# WARNING: This is extreme. It will sound very squashed / upfront,
+# breaths and keyboard will be louder too. If Discord Mic Test
+# sounds distorted or noisy, use v2-Balanced settings in
+# VST-CHAIN-V2-SETTINGS.txt, or go back to v1 config.txt.
+# ============================================================
+
+Device: Microphone
+
+# --- STAGE 0: NOISE FIRST (before any gain) ---
+# ReaFIR / RNNoise goes here as a VST in the Editor, BEFORE Preamp.
+# See VST-CHAIN-V2-SETTINGS.txt - Stage 0.
+# If you skip it, fan/keyboard noise will be +40 dB louder too.
+
+# --- STAGE 1: AMPLIFIER - SPLIT PREAMP ---
+# Two Preamp lines add together. Split so EQ doesn't clip early.
+Preamp: 12 dB
+
+# --- STAGE 2: PEAK LOUDNESS EQ - STRONGER THAN v1 ---
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON HP Fc 80 Hz
+Filter 3: ON PK Fc 120 Hz Gain 3 dB Q 0.7
+Filter 4: ON PK Fc 300 Hz Gain -3 dB Q 1.0
+Filter 5: ON PK Fc 1000 Hz Gain 4 dB Q 1.0
+Filter 6: ON PK Fc 2500 Hz Gain 7 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 6 dB Q 1.2
+Filter 8: ON PK Fc 6500 Hz Gain 4 dB Q 1.0
+Filter 9: ON HSC Fc 10000 Hz Gain -3 dB Q 0.7
+
+# Second gain stage, after EQ
+Preamp: 12 dB
+
+# --- STAGE 3-8: DLL CHAIN (add in Editor, in this order) ---
+# 0. ReaFIR (ReaPlugs) - Subtract mode, noise profile - OR RNNoise
+# 1. TDR Nova (tdr-nova) - Dynamic EQ
+#    File: C:\Program Files\VSTPlugins\TDR Nova.dll (VST2 64-bit)
+# 2. ReaComp (reacomp-standalone.dll) - 8:1, -36 dB, +15 dB makeup
+# 3. OTT (Xfer OTT) - Depth 30%, Upward + Downward
+#    File: C:\Program Files\VSTPlugins\OTT.dll (VST2 64-bit)
+#    NOTE: OTT VST2 is in older Xfer installer. If you only have VST3,
+#    Equalizer APO 1.4.2 will NOT load it - use ReaXcomp instead.
+# 4. ReaXcomp (reaxcomp-standalone.dll) - Multiband 4:1
+# 5. TDR Kotelnikov - Gentle glue, -18 dB, 4:1
+# 6. LoudMax64.dll - Threshold -18 dB, Output -0.1 dB, Link ON, ISP ON
+# 7. ReaLimit (realimit-standalone.dll) - Ceiling -0.1 dB, Brickwall ON
+#
+# Add via: Configuration Editor > green + > Plugins > VST Plugin
+# The Editor writes the VSTPlugin: line with ChunkData.
+# Exact knob values for every DLL are in VST-CHAIN-V2-SETTINGS.txt
+#
+# Template (Editor will replace):
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reafir-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\TDR Nova.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\OTT.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\TDR Kotelnikov.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\LoudMax64.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\realimit-standalone.dll"
+
+Device: all
+
+# If v2 distorts:
+#  1. OTT Depth 30% -> 15% first
+#  2. Second Preamp 12 dB -> 6 dB
+#  3. LoudMax Threshold -18 dB -> -12 dB
+#  Do NOT turn Discord AGC back on - it will fight this chain.
