@@ -1,0 +1,104 @@
+# v6 ADVANCED SMART - Loud + smart, less squashed than v5
+# Built 2026-12-10 - ADVANCED, not just louder
+#
+# HOW v6 IS DIFFERENT FROM v5 (not just louder):
+# v5 was: Preamp +24, 3x ReaComp (+14 + +10 + +6 = +30), OTT 50%,
+#         LoudMax -24 dB, ceiling -0.3 dB, ~+58 dB, most squashed.
+# v6 is:  Preamp +20, 2x ReaComp (+11 + +9 = +20), OTT 35%,
+#         LoudMax -22 dB, ceiling -0.4 dB, ~+52 dB.
+# v6 is 6 dB quieter than v5 on paper — and deliberately so.
+# It trades 6 dB of raw drive for dynamics that survive:
+# quiet words stay quiet-ish, loud words stay loud, consonants
+# do not get crushed flat the way v5 crushes them.
+#
+# NEW / ADAPTIVE IDEAS IN v6 (not in v5):
+# - Sidechain-aware ReaComp-1: detector high-pass at 200 Hz, RMS 5 ms.
+#   Bass thumps / desk knocks / plosives no longer pump the whole
+#   compressor. The compressor listens to voice, not to rumble.
+#   NOTE: Equalizer APO hosts VSTs without a true external sidechain
+#   input, so v6 uses ReaComp's built-in detector filtering (HP 200 Hz
+#   on the detector, RMS detection) — an internal sidechain, not a
+#   separate sidechain bus. Do not expect a ducking effect from another
+#   track; the benefit is no pumping from low-frequency energy.
+# - Stronger de-esser: TDR Nova 6500 Hz, Ratio 5:1 (v5 was 4:1),
+#   Threshold -22 dB, so loud esses are caught before the compressors.
+# - Slower ReaComp-2: Attack 5 ms (v5 was 1 ms), Release 120 ms.
+#   Transients (t, k, p) survive instead of being flattened.
+# - Gentler multiband: ReaXcomp 3:1 (v5 was 4:1), Makeup +5 dB.
+# - Gentler glue: Kotelnikov 3:1 (v5 was 5:1), Makeup +4 dB.
+# - NO third ReaComp: v5 had ReaComp-3 (+6 dB). v6 drops it.
+#   Two compressors + multiband + glue is enough at OTT 35%.
+# - Exciter kept, gentler: TDR Nova high-shelf +3 dB at 8 kHz
+#   (v5 was +4 dB), so air stays without harshness.
+#
+# Loudness: Very loud | Clarity: High | Distortion risk: Medium
+# Perceived gain: ~+52 dB over raw mic, capped at -0.4 dB.
+# Best for: daily Discord when v5 sounds too squashed, streaming,
+# long calls where v5 causes listening fatigue.
+# If you want maximum loud, use v5. If you want loud + smart, use v6.
+# ============================================================
+
+Device: Microphone
+
+# --- STAGE 0: CLEAN FIRST ---
+# ReaFIR (Subtract) / RNNoise as VST in Editor, BEFORE gain.
+# Mandatory in v6 - +52 dB will amplify any noise.
+
+# --- STAGE 1: GAIN ---
+Preamp: 12 dB
+
+# --- STAGE 2: SMART PEAK LOUDNESS EQ ---
+Filter 1: ON HP Fc 80 Hz
+Filter 2: ON HP Fc 80 Hz
+Filter 3: ON PK Fc 120 Hz Gain 3 dB Q 0.7
+Filter 4: ON PK Fc 300 Hz Gain -3 dB Q 1.0
+Filter 5: ON PK Fc 1000 Hz Gain 4 dB Q 1.0
+Filter 6: ON PK Fc 2500 Hz Gain 7 dB Q 1.2
+Filter 7: ON PK Fc 4000 Hz Gain 6 dB Q 1.2
+Filter 8: ON PK Fc 6500 Hz Gain 4 dB Q 1.0
+Filter 9: ON PK Fc 8000 Hz Gain 3 dB Q 1.0
+Filter 10: ON HSC Fc 10000 Hz Gain -2 dB Q 0.7
+
+Preamp: 8 dB
+
+# --- STAGE 3-12: DLL CHAIN (add in Editor, in this order) ---
+# 0. ReaFIR (reafir-standalone.dll) - Subtract, noise profile
+# 1. ReaGate (reagate-standalone.dll) - Threshold -42 dB
+# 2. TDR Nova - Dynamic EQ +4 dB at 3 kHz, de-esser 6500 Hz 5:1 Threshold -22 dB,
+#    exciter shelf +3 dB at 8 kHz
+# 3. ReaComp-1 (reacomp-standalone.dll) - SIDECHAIN-AWARE: Threshold -30 dB,
+#    Ratio 4:1, Attack 3 ms, Release 110 ms, Makeup +11 dB,
+#    Detector HP 200 Hz, RMS 5 ms (see VST-CHAIN-V6-SETTINGS.txt)
+# 4. OTT (OTT.dll) - Depth 35%, Time 100%, Upward 100%, Downward 100%
+# 5. ReaComp-2 (second reacomp-standalone.dll) - Threshold -26 dB,
+#    Ratio 4:1, Attack 5 ms, Release 120 ms, Makeup +9 dB
+# 6. ReaXcomp (reaxcomp-standalone.dll) - 3:1, Threshold -24 dB, Makeup +5 dB
+# 7. TDR Kotelnikov - Threshold -20 dB, Ratio 3:1, Makeup +4 dB
+# 8. LoudMax64.dll - Threshold -22 dB, Output -0.4 dB, Link ON, ISP ON
+# 9. ReaLimit (realimit-standalone.dll) - Ceiling -0.4 dB, Brickwall ON
+#
+# Add via: Configuration Editor > green + > Plugins > VST Plugin
+# Exact knob values in VST-CHAIN-V6-SETTINGS.txt in this folder.
+#
+# Template (Editor will replace):
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reafir-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reagate-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\TDR Nova.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\OTT.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reacomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\reaxcomp-standalone.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\TDR Kotelnikov.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\LoudMax64.dll"
+# VSTPlugin: Library "C:\Program Files\VSTPlugins\ReaPlugs\realimit-standalone.dll"
+
+Device: all
+
+# --- TEST ---
+# Discord Mic Test: whisper, normal, shout - all loud, consonants clear, no pumping.
+# If it pumps on bass / desk knocks: ReaComp-1 detector HP 200 Hz -> 300 Hz.
+# If esses pierce: TDR Nova de-esser -22 dB -> -25 dB.
+# If crackle: OTT 35% -> 25% first, then LoudMax -22 dB -> -19 dB.
+#    Never raise LoudMax Output above -0.4 dB.
+# If too squashed: you want v6's dynamics — do NOT add ReaComp-3 back.
+#    Switch to v3 Clear Peak instead.

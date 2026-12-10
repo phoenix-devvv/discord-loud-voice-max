@@ -1,0 +1,54 @@
+v6 ADVANCED SMART - VST SETTINGS - Loud + smart, less squashed than v5
+Equalizer APO 1.4.2 - Add in Editor in this order, VST2 64-bit only.
+
+STAGE 0 - ReaFIR - Subtract, noise profile from 5 sec silence. OR RNNoise (48 kHz only).
+STAGE 1 - ReaGate - Threshold -42 dB, Attack 5 ms, Release 150 ms, Hold 50 ms
+STAGE 2 - TDR Nova - HP 80 Hz, Band 3000 Hz +4 dB dynamic Threshold -24 dB Ratio 2:1,
+  Band 6500 Hz de-esser Threshold -22 dB Ratio 5:1 Attack 1 ms Release 60 ms,
+  High Shelf 8000 Hz +3 dB (exciter), High Shelf 10000 Hz -2 dB
+STAGE 3 - ReaComp-1 (SIDECHAIN-AWARE) - Threshold -30 dB, Ratio 4:1, Knee 6 dB,
+  Attack 3 ms, Release 110 ms, Pre-comp 5 ms, RMS 5 ms, Makeup +11 dB, Auto makeup OFF
+  Detector: High-pass 200 Hz on the detector input (in ReaComp: Detector HP / sidechain filter).
+  This is an INTERNAL detector filter, not an external sidechain bus — Equalizer APO
+  does not route a second audio bus into a VST. Effect: bass thumps, desk knocks and
+  plosives do not trigger the compressor, so the voice does not pump. If it still
+  pumps, raise detector HP 200 Hz -> 300 Hz.
+STAGE 4 - OTT - Depth 35%, Time 100%, Upward 100%, Downward 100%, In 0 dB, Out 0 dB
+  If too harsh/noisy: Depth 35% -> 25% FIRST
+STAGE 5 - ReaComp-2 (second instance) - Threshold -26 dB, Ratio 4:1, Attack 5 ms,
+  Release 120 ms, Makeup +9 dB
+  Attack 5 ms (v5 used 1 ms) preserves transients (t, k, p) — this is the main
+  reason v6 sounds less squashed than v5.
+STAGE 6 - ReaXcomp - Threshold -24 dB per band, Ratio 3:1, Attack 5 ms,
+  Release 100 ms, Makeup +5 dB per band
+STAGE 7 - TDR Kotelnikov - Threshold -20 dB, Ratio 3:1, Attack 10 ms,
+  Release 100 ms, Makeup +4 dB
+STAGE 8 - LoudMax - Threshold -22 dB, Output -0.4 dB, Link ON, ISP ON
+STAGE 9 - ReaLimit - Ceiling -0.4 dB, Brickwall ON
+
+NO ReaComp-3 in v6. v5 had a third ReaComp (+6 dB makeup). v6 drops it on purpose:
+two compressors + multiband + glue is enough at OTT 35%, and the third comp is
+what made v5 sound flat on long calls.
+
+NEW / CHANGED IN v6 vs v5:
+- Preamp +24 dB -> +20 dB (+12 + +8, was +12 + +12)
+- EQ max +8 dB -> +7 dB at 2.5 kHz; exciter +4 dB -> +3 dB at 8 kHz
+- ReaComp-1: Ratio 6:1 -> 4:1, Makeup +14 dB -> +11 dB, RMS 2 ms -> 5 ms,
+  + detector HP 200 Hz (sidechain-aware, NEW)
+- OTT 50% -> 35%
+- ReaComp-2: Ratio 5:1 -> 4:1, Attack 1 ms -> 5 ms, Makeup +10 dB -> +9 dB
+- ReaXcomp 4:1 -> 3:1, Makeup +6 dB -> +5 dB
+- Kotelnikov 5:1 -> 3:1, Makeup +6 dB -> +4 dB
+- ReaComp-3: REMOVED (v5 had it, +6 dB)
+- De-esser: Ratio 4:1 -> 5:1, Threshold -21 dB -> -22 dB
+- ReaGate: Threshold -40 dB -> -42 dB
+- LoudMax -24 dB -> -22 dB, Output -0.3 dB -> -0.4 dB
+- ReaLimit ceiling -0.3 dB -> -0.4 dB
+
+GAIN MATH (why ~+52 dB, not ~+58 dB):
+Preamp +20 + EQ max +7 + ReaComp-1 +11 + OTT ~+6 + ReaComp-2 +9 + ReaXcomp +5
++ Kotelnikov +4 + LoudMax +22 = +84 dB drive, capped at -0.4 dB.
+Perceived: ~+52 dB over raw mic — 6 dB below v5 (+58 dB), 4 dB above v4 (+48 dB).
+The 6 dB given up buys back dynamics: v5's third compressor and OTT 50%
+are what flattened consonants and caused fatigue.
+If distortion: OTT 35% -> 25%, then LoudMax -22 -> -19 dB. Never raise Output above -0.4 dB.
