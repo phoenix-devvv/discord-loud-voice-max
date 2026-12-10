@@ -3,6 +3,33 @@
 Built 2026-12-10. Equalizer APO 1.4.2 + DLL chain for Discord.
 Your voice, as loud as Discord can cleanly receive it.
 
+## Start here — new in this repo
+- **QUICK-START.md** — 5 minutes to loud voice, no reinstall
+- **SWITCH-PRESET.bat** — switch any preset 1-12 in 10 seconds, no reinstall, auto-backup
+- **TROUBLESHOOTING.md** — no effect, distortion, noise, esses, VST won't load
+- **FAQ.md** — which preset, can I go louder than v5, ban risk, uninstall
+- **CHANGELOG.md** — what changed in v1-v5
+- **LICENSE** — MIT
+
+## All presets — pick one
+
+| Preset | Folder | Loudness | Best for |
+|---|---|---|---|
+| v1 MAX | `config.txt` | ~+30 dB | First try |
+| v1 Balanced | `Discord-Loud-Balanced.txt` | ~+20 dB | Safe fallback if MAX crackles |
+| v2 MAX PLUS | `v2/` | ~+40 dB | Loudest old version, most squashed |
+| v3 CLEAR PEAK | `v3/` / `ultimate/presets/01-clear-peak/` | ~+25 dB | **Daily use — loud + clear** |
+| 02 Max Loud | `ultimate/presets/02-max-loud/` | ~+40 dB | Extreme loud |
+| 03 Broadcast Radio | `ultimate/presets/03-broadcast-radio/` | ~+28 dB | Warm, hosting / podcast |
+| 04 Gaming Shout | `ultimate/presets/04-gaming-shout/` | ~+35 dB | Shouts don't clip |
+| 05 Quiet Mic / Whisper | `ultimate/presets/05-quiet-mic-whisper/` | ~+45 dB | Very quiet / far mic |
+| 06 Deep Warm Bass | `ultimate/presets/06-deep-warm-bass/` | ~+28 dB | Deep, full voice |
+| 07 Crisp Studio Air | `ultimate/presets/07-crisp-studio-air/` | ~+25 dB | Bright, streaming |
+| v4 ULTRA LOUD CLEAR | `v4/` / `ultimate/presets/08-ultra-loud-clear/` | ~+48 dB | Louder than v2, still clear |
+| **v5 MAXIMUM LOUDNESS** | `v5/` / `ultimate/presets/09-maximum-loudness/` | **~+58 dB** | **Absolute maximum** |
+
+v5 is the physical maximum: everything pushed to -0.3 dB, 0.3 dB below the 0 dBFS ceiling. Nothing can be louder without clipping.
+
 ## What you got
 
 | File | What it is |
