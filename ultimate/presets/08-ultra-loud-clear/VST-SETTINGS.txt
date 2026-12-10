@@ -1,0 +1,18 @@
+08 ULTRA LOUD CLEAR - VST SETTINGS - Louder than v2
+Equalizer APO 1.4.2 - Add in Editor in this order, VST2 64-bit only.
+
+STAGE 0 - ReaFIR - Subtract, noise profile from 5 sec silence. OR RNNoise.
+STAGE 1 - ReaGate - Threshold -45 dB, Attack 5 ms, Release 150 ms, Hold 50 ms
+STAGE 2 - TDR Nova - HP 80 Hz, Band 3000 Hz +4 dB dynamic Threshold -24 dB Ratio 2:1, Band 6500 Hz de-esser Threshold -21 dB Ratio 4:1 Attack 1 ms Release 60 ms, High Shelf 10000 Hz -2 dB
+STAGE 3 - ReaComp-1 - Threshold -30 dB, Ratio 5:1, Knee 6 dB, Attack 3 ms, Release 120 ms, Pre-comp 5 ms, RMS 2 ms, Makeup +12 dB, Auto makeup OFF
+STAGE 4 - OTT - Depth 40%, Time 100%, Upward 100%, Downward 100%, In 0 dB, Out 0 dB
+  If too harsh/noisy: Depth 40% -> 25%
+STAGE 5 - ReaComp-2 (second instance) - Threshold -24 dB, Ratio 4:1, Attack 1 ms, Release 80 ms, Makeup +8 dB
+STAGE 6 - ReaXcomp - Threshold -24 dB per band, Ratio 3:1, Attack 5 ms, Release 100 ms, Makeup +4 dB per band
+STAGE 7 - TDR Kotelnikov - Threshold -18 dB, Ratio 4:1, Attack 10 ms, Release 100 ms, Makeup +4 dB
+STAGE 8 - LoudMax - Threshold -21 dB, Output -0.5 dB, Link ON, ISP ON
+STAGE 9 - ReaLimit - Ceiling -0.5 dB, Brickwall ON
+
+GAIN MATH (why it is louder, yet capped):
+Preamp +18 + EQ max +7 + ReaComp-1 makeup +12 + OTT upward ~+6 + ReaComp-2 makeup +8 + ReaXcomp +4 + Kotelnikov +4 + LoudMax +21 = +80 dB drive, but LoudMax + ReaLimit cap peaks at -0.5 dB. Quiet parts are pushed up to the ceiling, loud peaks are held at the ceiling. Perceived: ~+48 dB over raw mic.
+If distortion: OTT 40% -> 25%, then LoudMax -21 -> -18 dB. Never raise Output above -0.5 dB.
